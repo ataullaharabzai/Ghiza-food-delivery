@@ -1,0 +1,42 @@
+[
+  {
+    "id": "filter-pizza",
+    "name": "Pizza",
+    "price": 290,
+    "description": "Hot-cooked lamb, fragrant Meat, lemon and raisins.",
+    "image":
+      "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ix"
+  },
+  {
+    "id": "filter-kebab",
+    "name": "Kebab",
+    "price": 340,
+    "description": "Mini-cooked lamb, Beryani rice, carrots and raisins.",
+    "image":
+      "https://images.unsplash.com/photo-1633436375795-12b3b339712f?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ix"
+  },
+  {
+    "id": "filter-mantu",
+    "name": "Mantu",
+    "price": 180,
+    "description": "Slow-cooked lamb, fragrant rice, carrots and raisins.",
+    "image":
+      "https://images.unsplash.com/photo-1708782341487-6544f0d9efe8?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ix"
+  },
+  {
+    "id": "filter-burger",
+    "name": "Burger",
+    "description": "Slow-cooked fire, fragrant rice, Cucumber and raisins.",
+    "price": 220,
+    "image":
+      "https://images.unsplash.com/photo-1767065703793-7012f5fced19?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ix"
+  },
+  {
+    "id": "filter-kabuli-pulao",
+    "name": "Kabuli Pulao",
+    "description": "Slow-cooked lamb, fragrant rice, carrots and raisins.",
+    "price": 310,
+    "image":
+      "https://media.istockphoto.com/id/2284021126/photo/kabuli-pulao-or-afghani-pulao.webp?a=1&b=1&s=612x612&w=0&k=20&c=80j3l1DQbhNntIt2dJVHV5V6YRBu0ejLGTHynra0Y74="
+  }
+]

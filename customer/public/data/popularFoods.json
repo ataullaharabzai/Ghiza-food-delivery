@@ -1,0 +1,32 @@
+[
+  {
+    "id": "kabuli-pulao",
+    "name": "Kabuli Pulao",
+    "image":
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=85",
+    "description": "Slow-cooked lamb, fragrant rice, carrots and raisins.",
+    "price": 320,
+    "rating": "4.9",
+    "restaurant": "Kabul Darbar"
+  },
+  {
+    "id": "chicken-mantu",
+    "name": "Chicken Mantu",
+    "image":
+      "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=500&q=85",
+    "description": "Steamed dumplings with yogurt, lentils and fresh herbs.",
+    "price": 260,
+    "rating": "4.8",
+    "restaurant": "Saffron Garden"
+  },
+  {
+    "id": "chapli-kebab",
+    "name": "Chapli Kebab",
+    "image":
+      "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=85",
+    "description": "Juicy minced beef with herbs, tomato and warm spices.",
+    "price": 290,
+    "rating": "4.7",
+    "restaurant": "Bamyan Kitchen"
+  }
+]

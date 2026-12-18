@@ -1,0 +1,43 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-inter: "Inter", sans-serif;
+}
+
+:root {
+    --border-color: rgb(203, 203, 203);
+    --content-bg: #f5f7fa;
+    --white: white;
+    --hieghtest-day: #034b77;
+    --review-queue-bg: rgba(251, 181, 49, 0.346);
+    --review-queue-color: rgb(171, 111, 0);
+    --new-bg: rgba(255, 211, 131, 0.346);
+    --new-color: rgb(171, 111, 0);
+    --preparing-bg: #e3ecf9d2;
+    --preparing-color: rgba(0, 0, 185, 0.724);
+    --ready-bg: rgb(226, 243, 226);
+    --green-color: rgba(1, 170, 1, 0.893);
+    --live-rest: rgb(221, 134, 3);
+    --btn-hover: rgb(237, 234, 234);
+    --text-gray: rgb(128, 125, 125);
+    --red-bg: rgba(252, 200, 176, 0.913);
+
+    --brand: #0774b8;
+    --brand-bg :#d8f0ff;
+    --brand-soft: #E8F1F8;
+    --bg: #F5F7FA;
+    --surface: #FFFFFF;
+    --text: #111827;
+    --muted: #6B7280;
+    --line: #E5E7EB;
+    --ok: #16A34A;
+    --ok-bg:#c7fbda;
+    --warn: #D97706;
+    --danger: #DC2626;
+    --danger-bg: #fee2e2;
+    --dark: #111827;
+    --redius: 12px;
+}

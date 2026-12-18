@@ -1,0 +1,197 @@
+{
+      "orders":[ {
+      "id": "#TS-0930",
+      "customer": "Asif Khan",
+      "payment": "AFHGAN BANK",
+      "total": "AFN 400",
+      "status": "Accept",
+      "time" : "09:11",
+      "food": "1 × Chapli Kabab ",
+      "extr":"1 × Doogh"
+    },
+    {
+      "id": "#SH-4930",
+      "customer": "Shakir",
+      "payment": "AZIZI BANK",
+      "total": "AFN 360",
+      "status": "Accept",
+      "time" : "11:09",
+      "food": "1 × Kabuli",
+      "extr": "1 × Salad"
+
+    },
+    {
+      "id": "#SF-7130",
+      "customer": "Javeed Ahmad",
+      "payment": "HesabPay",
+      "total": "AFN 280",
+      "status": "Accept",
+      "time" : "12:01",
+      "food": "1 × Biryani",
+      "extr":"1 × Coca Cola"
+
+    }
+],
+    "dashboardOrders" : [
+        {
+            "id": "#SF-4928",
+            "customer": "Sara Ahmadi",
+            "mode": "Delivery",
+            "placed": "11:06",
+            "total": "AFN 349",
+            "status": "New"
+        },
+        {
+            "id": "#SF-4929",
+            "customer": "Shakib Salar",
+            "mode": "Pickup",
+            "placed": "09:33",
+            "total": "AFN 520",
+            "status": "Preparing"
+        },
+        {
+            "id": "#SF-4930",
+            "customer": "Javeed Ahmad",
+            "mode": "Delivery",
+            "placed": "08:10",
+            "total": "AFN 280",
+            "status": "Ready"
+        }
+    ],
+    "PayoutsOrders": [
+        {
+            "id": "#SF-2928",
+            "period": "1- 20 Jun 2026",
+            "gross": "9,980",
+            "platformfee": "-AFN 49,842",
+            "net": "AFN 19,483",
+            "status": "Paid"
+        },
+        {
+            "id": "#SF-1356",
+            "period": "2- 11 Feb 2026",
+            "gross": "19,249",
+            "platformfee": "-AFN 21,456",
+            "net": "AFN 2,483",
+            "status": "Paid"
+        },
+        {
+            "id": "#SF-8927",
+            "period": "10- 25 Apr 2026",
+            "gross": "AFN 54,129",
+            "platformfee": "-AFN 36,142",
+            "net": "AFN 13,976",
+            "status": "Scheduled"
+        }
+    ],
+    "customerOrders": [
+        {
+            "id": "#SF-2928",
+            "hotal": "Kunuz Kabab",
+            "owner": "Sara Ahmadi",
+            "address": "Kunar, Asadabad",
+            "orders": "297",
+            "status": "Live"
+        },
+        {
+            "id": "#SF-1034",
+            "hotal": "Jalalabad Sweets",
+            "owner": "Ali Khan",
+            "address": "Jalalabad",
+            "orders": "540",
+            "status": "Suspended"
+        },
+        {
+            "id": "#SF-4930",
+            "hotal": "Nangarhar Place",
+            "owner": "Javeed Ahmad",
+            "address": "Kabul Karte Se",
+            "orders": "--",
+            "status": "Pending",
+            "approve":"Approve",
+            "request":"Request docs"
+        },
+         {
+            "id": "#SF-9120",
+            "hotal": "Ghiz Kabab House",
+            "owner": "Wahid Sadat",
+            "address": "kabul Shar-e-Naw",
+            "orders": "120",
+            "status": "Live"
+        }
+    ],
+      "usersOrders": [
+        {
+            "id": "#SF-4928",
+            "name": "Sara Ahmadi",
+            "address": "sara@gmail.af",
+            "role": "Restaurant owner",
+            "scop": "All branches",
+            "lastActive": "1 hour ago",
+            "manage": "Edit",
+            "status": "owner"
+        },
+        {
+            "id": "#SF-1034",
+            "name": "Ali Khan",
+            "address": "khan@gmail.af",
+            "role": "Branch manager",
+            "scop": "Shar-e-Naw branch",
+            "lastActive": "30 min ago",
+            "manage": "Edit",
+            "status": "manager"
+        },
+        {
+            "id": "#SF-4930",
+            "name": "Javeed Ahmad",
+            "address": "ahmad@gmail.af",
+            "role": "Super admin",
+            "scop": "platform-wide",
+            "lastActive": "2 hours ago",
+            "manage": "Edit",
+            "status": "admin"
+        }
+    ],
+     "usersCustomerOrders" : [
+        {
+            "id": "#SF-4928",
+            "name": "Sara Ahmadi",
+            "phone": "+93781093980",
+            "orders": "5",
+            "spent": "AFN 24,200",
+            "status": "active"
+        },
+        {
+            "id": "#SF-1034",
+            "name": "Ali Khan",
+            "phone": "+93770009990",
+            "orders": "0",
+            "spent": "AFN 0",
+            "status": "blocked"
+        },
+        {
+            "id": "#SF-4930",
+            "name": "Javeed Ahmad",
+            "phone": "+93770938848",
+            "orders": "5",
+            "spent": "AFN 33,000",
+            "status": "active"
+        }
+    ],
+    
+    "days": [
+    { "day": "Monday", "hours": "11:00 - 23:00", "open": true },
+    { "day": "Tuesday", "hours": "11:00 - 23:00", "open": true },
+    { "day": "Wednesday", "hours": "11:00 - 23:00", "open": true },
+    { "day": "Thursday", "hours": "11:00 - 00:30", "open": true },
+    { "day": "Friday", "hours": "13:00 - 00:30", "open": true },
+    { "day": "Saturday", "hours": "11:00 - 23:00", "open": true },
+    { "day": "Sunday", "hours": "Closed", "open": false }
+    ],
+     "navItems": [
+        {"MoveTo":"Dashboard", "name": "Home", "path": "/"},
+        {"MoveTo":"Orders", "name": "Orders", "path": "/orders"},
+        {"MoveTo":"Menu", "name": "Menu", "path": "/menu" },
+        {"MoveTo":"More", "name": "More", "path": "/more"}
+    ]
+}

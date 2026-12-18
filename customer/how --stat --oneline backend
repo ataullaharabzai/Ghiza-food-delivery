@@ -1,0 +1,20 @@
+* [33md0b02f3[m[33m ([m[1;31morigin/frontend[m[33m, [m[1;32mfrontend[m[33m)[m Revert "Restructure Ghiza repository and add backend"
+* [33m017adc7[m Restructure Ghiza repository and add backend
+* [33me426421[m wish cards and products add to localstorage
+* [33m15e63b7[m logout and login active user
+* [33m86f797a[m UI fix
+* [33m50cd7d6[m description add to food
+* [33me494584[m fix remove card
+* [33m7fc8da2[m Issue fix
+* [33md640384[m Issue fix, add loader
+* [33mf39aa9a[m add password hashing via bcrypt
+* [33m7d1fc1e[m lint errors fix
+* [33mf2210cd[m bug fix
+* [33m37cfedd[m delete old data format
+* [33m030edb4[m data fetched
+* [33ma8f9789[m single source for add data
+* [33mfe639bc[m json data add
+* [33mdbaa72f[m logout functionality add
+* [33m494f967[m fix bug/ map => find
+* [33m988cb7f[m add remove from favorites
+* [33m4c2ca27[m duplicate favorite items fix

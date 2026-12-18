@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap");
+
+
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+:root {
+  --primary: #ff9500;
+  --primary-hover: #e98500;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #292929;
+  --metadata: #8a8a8a;
+  --border: #d3d2d2;
+  --highlight: #ffedd2;
+  --glassEffect: #ffffff3b;
+
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Poppins", sans-serif;
+}
+
+@theme {
+  --animate-slide-down: slide-down 0.3s ease-out;
+
+  @keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-50%, -100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(-50%, 0);
+  }
+}
+}

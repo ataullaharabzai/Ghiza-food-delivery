@@ -1,0 +1,42 @@
+[
+  {
+    "id": "Kabul Darbar",
+    "name": "Kabul Darbar",
+    "avatar":
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
+    "meal": "Kabuli Pulao · Kebab · Mantu",
+    "timing": "15-25",
+    "ratting": "4.8",
+    "minPrice": "200"
+  },
+  {
+    "id": "Saffron Garden",
+    "name": "Saffron Garden",
+    "avatar":
+      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=85",
+    "meal": "Afghan grills · Fresh bread · Mantu",
+    "timing": "20-30",
+    "ratting": "4.8",
+    "minPrice": "280"
+  },
+  {
+    "id": "The Pulao House",
+    "name": "The Pulao House",
+    "avatar":
+      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=85",
+    "meal": "Kabuli Pulao · Chapli Kebab · Soup",
+    "timing": "15-25",
+    "ratting": "4.8",
+    "minPrice": "320"
+  },
+  {
+    "id": "Bamyan Kitchen",
+    "name": "Bamyan Kitchen",
+    "avatar":
+      "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=85",
+    "meal": "Kabuli Pulao · Chapli Kebab · Soup",
+    "timing": "15-25",
+    "ratting": "4.8",
+    "minPrice": "180"
+  }
+]

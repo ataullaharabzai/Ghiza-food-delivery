@@ -1,0 +1,37 @@
+{
+  "allRestaurants": [
+    {
+      "id": 1,
+      "name": "Kabul Darbar",
+      "avatar": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
+      "meal": "Kabuli Pulao · Kebab · Mantu",
+      "timing": "15-25",
+      "rating": "4.8",
+      "minPrice": "200",
+      "menuItems": {
+        "sweets": ["Gulab Jamun", "Cake", "Sweet cookie"],
+        "Fast foods": ["Pizza", "Burger", "Shami Kabab", "Wings"],
+        "Drinks": ["Doogh", "Cola", "Water"],
+        "Ice creame": ["Faloda", "Sheryakh", "Qulfee"]
+      },
+      "category": "Fast food"
+    },
+    {
+      "id": "jXv03wRMshhwO3U0p4x-E",
+      "rollNumber": 1,
+      "name": "Five Star",
+      "meal": "Kabuli Pulao",
+      "timing": "15-25",
+      "rating": "4.8",
+      "minPrice": "200",
+      "menuItems": {
+        "sweets": ["Gulab Jamun", "Cake"],
+        "Fast foods": ["Pizza", "Wings"],
+        "Drinks": ["Cola", "Water"],
+        "Ice creame": ["Faloda", "Qulfee"]
+      },
+      "category": "Fast food",
+      "avatar": null
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "restaurant": "Burger Barn",
+    "date": "Today, 10:02",
+    "orderNumber": "#48213",
+    "items": "2× Double Cheeseburger, Fries, Cola",
+    "total": 18.4,
+    "status": "On the way"
+  },
+  {
+    "id": 2,
+    "restaurant": "Spice Route",
+    "date": "Oct 17 · 19:45",
+    "orderNumber": "#47602",
+    "items": "Chicken Karahi, 3× Garlic Naan, Raita",
+    "total": 26.9,
+    "status": "Delivered"
+  },
+  {
+    "id": 3,
+    "restaurant": "Napoli Slice",
+    "date": "Oct 14 · 13:10",
+    "orderNumber": "#46988",
+    "items": "Margherita Pizza (L), Chicken Wings",
+    "total": 21.15,
+    "status": "Delivered"
+  },
+  {
+    "id": 4,
+    "restaurant": "Noodle Lab",
+    "date": "Oct 9 · 20:30",
+    "orderNumber": "#45317",
+    "items": "Spicy Ramen, Gyoza (6 pcs)",
+    "total": 15.6,
+    "status": "Cancelled"
+  }
+]

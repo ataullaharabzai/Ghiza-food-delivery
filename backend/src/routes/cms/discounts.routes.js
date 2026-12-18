@@ -1,0 +1,11 @@
+const express = require("express");
+const discountController = require("../../controllers/cms/discounts.controller");
+
+const router = express.Router();
+
+router.get("/", discountController.getDiscounts);
+router.post("/create", discountController.createDiscount);
+router.patch("/toggle/:id", discountController.toggleLiveStatus);
+
+
+module.exports = router;

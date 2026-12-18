@@ -1,0 +1,18 @@
+{
+  "orders": [
+    {
+      "id": "OMPOuP03z97P_a1uThQgn",
+      "name": "Burger",
+      "price": 100,
+      "quantity": 2,
+      "portion": "Full Portion",
+      "extraItems": [
+        "Cola",
+        "Chips"
+      ],
+      "note": "Increase the spice level",
+      "customer": "Zaid",
+      "avatar": null
+    }
+  ]
+}
