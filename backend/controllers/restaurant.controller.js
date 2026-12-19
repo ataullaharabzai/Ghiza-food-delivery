@@ -1,5 +1,4 @@
 const Restaurant = require("../models/restaurants.model");
-const Owner = require("../models/restaurantOwner.model")
 const { successMsg } = require("../utils/response.util");
 
 async function saveRestaurant(req, res, next) {
