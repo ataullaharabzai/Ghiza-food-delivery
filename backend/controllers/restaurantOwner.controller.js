@@ -9,12 +9,11 @@ const generateAccessAndRefreshToken = async (userId) => {
   const user = await Owner.findById(userId);
 
   const accessToken = user.generateAccessToken();
-  const refreshToken = user.generateRefreshToken();
 
   user.accessToken = accessToken;
   user.save({ validateBeforeSave: false });
 
-  return { accessToken, refreshToken };
+  return { accessToken };
 };
 
 // register or login throw Google OAuth (Passport.js)
@@ -73,18 +72,17 @@ async function ownerRegister(req, res, next) {
       email: email,
       password: password,
       phone: normalizedPhone,
-      role: role,
       authProvider: "local",
     });
 
     // tokens
-    const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
+    const { accessToken } = await generateAccessAndRefreshToken(
       newUser._id,
     );
 
     // take the newly registered user and send it to user without password
     const storedUser = await Owner.findById(newUser._id).select(
-      "-password -refreshToken",
+      "-password",
     );
 
     if (!storedUser) {
@@ -102,7 +100,6 @@ async function ownerRegister(req, res, next) {
     // store the token in cookies
     res
       .cookie("accessToken", accessToken, options)
-      .cookie("refreshToken", refreshToken, options);
 
     // send the response to the user
     return successMsg(res, storedUser, "User registered successfully", 201);
@@ -157,7 +154,7 @@ async function ownerLogin(req, res, next) {
     }
 
     // tokens
-    const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
+    const { accessToken } = await generateAccessAndRefreshToken(
       user._id,
     );
 
@@ -170,11 +167,10 @@ async function ownerLogin(req, res, next) {
     // sent tokens to cookies
     res
       .cookie("accessToken", accessToken, options)
-      .cookie("refreshToken", refreshToken, options);
 
     // avoid sending hash password and refresh token to user
     const loggedInUser = await Owner.findById(user._id).select(
-      "-password -refreshToken",
+      "-password",
     );
 
     return successMsg(res, loggedInUser, "Login Successfully", 200);
@@ -220,10 +216,10 @@ async function ownerUpdate(req, res, next) {
       {
         new: true,
       },
-    ).select("-password -refreshToken");
+    ).select("-password");
 
     if (!updateUser) {
-      const error = new Error("User not found.");
+      const error = new Error("User not update, pleas try again");
       error.statusCode = 404;
       return next(error);
     }

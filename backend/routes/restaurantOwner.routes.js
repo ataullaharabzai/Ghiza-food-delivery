@@ -1,7 +1,7 @@
 const express = require("express");
 const ownerController = require("../controllers/restaurantOwner.controller");
 const passport = require("passport");
-const isAuthenticated = require("../middlewares/auth.middlewares");
+const isOwnerAuthenticated = require("../middlewares/owner.middleware");
 const {upload} = require("../middlewares/multer.middleware");
 
 const router = express.Router();
@@ -32,13 +32,13 @@ router.get(
   }),
 );
 
-router.patch("/update", isAuthenticated, ownerController.ownerUpdate);
-router.post("/logout", isAuthenticated, ownerController.ownerLogout);
-router.delete("/delete-account", isAuthenticated, ownerController.ownerDelete);
-router.get("/current-user", isAuthenticated, ownerController.activeOwner);
+router.patch("/update", isOwnerAuthenticated, ownerController.ownerUpdate);
+router.post("/logout", isOwnerAuthenticated, ownerController.ownerLogout);
+router.delete("/delete-account", isOwnerAuthenticated, ownerController.ownerDelete);
+router.get("/current-user", isOwnerAuthenticated, ownerController.activeOwner);
 router.patch(
   "/change-password",
-  isAuthenticated,
+  isOwnerAuthenticated,
   ownerController.changeCurrentPassword,
 );
 
