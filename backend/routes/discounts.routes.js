@@ -1,5 +1,5 @@
 const express = require("express");
-const discountController = require("../../controllers/cms/discounts.controller");
+const discountController = require("../src/controllers/cms/discounts.controller");
 
 const router = express.Router();
 

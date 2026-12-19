@@ -4,7 +4,7 @@ const {
   getReviews,
   addReview,
   replyToReview,
-} = require("../../controllers/cms/review.controller");
+} = require("../src/controllers/cms/review.controller");
 
 router.get("/", getReviews);
 router.post("/add", addReview);

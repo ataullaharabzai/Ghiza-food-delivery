@@ -2,7 +2,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { getStaff, addStaff, getCustomers, addCustomer} = require("../../controllers/cms/user&role.controller");
+const { getStaff, addStaff, getCustomers, addCustomer} = require("../src/controllers/cms/user&role.controller");
 
 router.get("/staff", getStaff);
 router.post("/staff", addStaff);

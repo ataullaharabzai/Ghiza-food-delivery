@@ -1,4 +1,4 @@
-const Discounts = require("../../model/discounts.model");
+const Discounts = require("../models/discounts.model");
 
 
 async function createDiscount(req, res) {
