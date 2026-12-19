@@ -5,28 +5,20 @@ const path = require("path");
 async function saveRestaurant(req, res, next) {
   try {
     const {
-      rollNumber,
       name,
-      meal,
-      timing,
-      rating,
-      minPrice,
-      category,
-      menuItems,
-      address,
       phone,
-      openHours,
-      deliveryFee,
-      totalReviews,
-      info,
+      email,
+      description,
+      logo,
+      category,
+      openingHours,
+      address,
+      city,
+      minPrice,
       status,
+      owner,
+      deliveryFee
     } = req.body;
-
-    if (!rollNumber) {
-      const error = new Error("Roll number is required");
-      error.statusCode = 400;
-      return next(error);
-    }
 
     const filePath = path.join(__dirname, "../db/restaurantsData.json");
     const restaurantsData = JSON.parse(fs.readFileSync(filePath, "utf-8"));

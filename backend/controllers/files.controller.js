@@ -1,5 +1,5 @@
 const { successMsg } = require("../utils/response.util");
-const User = require("../models/auth.models");
+const User = require("../models/auth.model");
 const uploadFileToCloudinary = require("../utils/cloudinary");
 
 async function uploadProfileImage(req, res, next) {

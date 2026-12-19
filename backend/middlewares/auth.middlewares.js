@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/auth.models");
+const User = require("../models/auth.model");
 
 async function isAuthenticated(req, _, next) {
   try {

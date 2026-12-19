@@ -8,6 +8,7 @@ const favoriteRoute = require("./routes/favoriteFoods.routes");
 const orderRoute = require("./routes/orders.routes");
 const filesRoutes = require('./routes/files.routes')
 const addressRoute = require("./routes/address.routes");
+const ownerRoute = require("./routes/restaurantOwner.routes")
 const errorMsg = require("./middlewares/error.middleware");
 const connectDB = require("./config/db");
 const cookieParser = require("cookie-parser");
@@ -48,6 +49,7 @@ app.use("/api/favorite", favoriteRoute); //Favorite API
 app.use("/api/order", orderRoute); // Order API
 app.use("/api/files", filesRoutes); // Order API
 app.use("/api/addresses", addressRoute); // Address API
+app.use("/api/owner", ownerRoute) // Restaurant owner API
 
 app.use(errorMsg); // Centralized error message
 module.exports = app;

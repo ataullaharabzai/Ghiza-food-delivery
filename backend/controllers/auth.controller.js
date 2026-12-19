@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const { successMsg } = require("../utils/response.util");
-const User = require("../models/auth.models");
+const User = require("../models/auth.model");
 const uploadFileToCloudinary = require("../utils/cloudinary");
 const { default: normalizePhone } = require("../utils/normalizePhone");
 
@@ -52,8 +52,6 @@ async function userRegister(req, res, next) {
       return next(error);
     }
 
-    //TODO: convert email to lowercase
-
     const normalizedPhone = normalizePhone(phone);
 
     // check duplicate user
@@ -71,8 +69,6 @@ async function userRegister(req, res, next) {
 
     // create a new user (new entry)
     const newUser = await User.create({
-      // avatar: profileImage.url,
-      // coverImage: coverImage?.url || "",
       name: name,
       email: email,
       password: password,

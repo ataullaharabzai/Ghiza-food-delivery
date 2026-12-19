@@ -1,6 +1,6 @@
 const { successMsg } = require("../utils/response.util");
-const User = require("../models/auth.models");
-const Order = require("../models/order.models");
+const User = require("../models/auth.model");
+const Order = require("../models/order.model");
 
 
 async function setOrders(req, res, next) {
