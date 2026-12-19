@@ -47,10 +47,10 @@ const restaurantSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
-    // coverImage: {
-    //   type: String,
-    //   required: true
-    // },
+    coverImage: {
+      type: String,
+      required: true
+    },
     address: {
       type: String,
       required: true,
@@ -62,7 +62,7 @@ const restaurantSchema = new mongoose.Schema(
     },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: "Owner",
       required: true,
     },
     orders: {

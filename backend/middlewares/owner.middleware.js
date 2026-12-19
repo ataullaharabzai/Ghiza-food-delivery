@@ -21,7 +21,7 @@ async function isOwnerAuthenticated(req, _, next) {
       return next(error);
     }
 
-    req.user = owner;
+    req.owner = owner;
 
     next();
   } catch (error) {

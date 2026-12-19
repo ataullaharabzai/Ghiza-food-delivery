@@ -1,6 +1,6 @@
-const { nanoid } = require("nanoid");
-const fs = require("fs");
-const path = require("path");
+const Restaurant = require("../models/restaurants.model");
+const Owner = require("../models/restaurantOwner.model")
+const { successMsg } = require("../utils/response.util");
 
 async function saveRestaurant(req, res, next) {
   try {
@@ -16,147 +16,146 @@ async function saveRestaurant(req, res, next) {
       city,
       minPrice,
       status,
-      owner,
-      deliveryFee
+      deliveryFee,
     } = req.body;
 
-    const filePath = path.join(__dirname, "../db/restaurantsData.json");
-    const restaurantsData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    const restaurantOwner = req.owner._id;
 
-    const allRestaurants = restaurantsData.allRestaurants;
+    if (!restaurantOwner) {
+      const error = new Error(
+        "Not authorized, owner not found for this restaurant",
+      );
+      error.statusCode = 401;
+      return next(error);
+    }
 
-    const isRestaurantAlreadyExist = allRestaurants.find(
-      (restaurant) =>
-        restaurant.rollNumber === rollNumber || restaurant.phone === phone,
-    );
+    const isRestaurantAlreadyExist = await Restaurant.findOne({
+      owner: restaurantOwner,
+      name: name,
+    });
 
     if (isRestaurantAlreadyExist) {
-      return res.status(409).json({
-        error: "Conflict",
-        message: "Restaurant already exist",
-      });
+      const error = new Error("This restaurant is already registered");
+      error.statusCode = 409;
+      return next(error);
     }
 
-    const newRestaurant = {
-      id: nanoid(),
-      rollNumber: rollNumber,
-      name: name,
-      meal: meal,
-      timing: timing,
-      rating: rating,
-      minPrice: minPrice,
-      menuItems: menuItems,
-      category: category,
-      status: status,
-      info: info,
-      deliveryFee: deliveryFee,
-      address: address,
-      phone: phone,
-      openHours: openHours,
-      totalReviews: totalReviews,
-      avatar: req.file ? `/db/restaurantImages/${req.file.filename}` : null,
-    };
+    const newRestaurant = await Restaurant.create({
+      name,
+      phone,
+      email,
+      description,
+      logo,
+      category,
+      openingHours,
+      address,
+      city,
+      minPrice,
+      status,
+      owner: restaurantOwner,
+      deliveryFee,
+    });
 
-    allRestaurants.push(newRestaurant);
+    if (!newRestaurant) {
+      const error = new Error("Restaurant not registered, please try again");
+      error.statusCode = 400;
+      return next(error);
+    }
 
-    fs.writeFileSync(filePath, JSON.stringify({ allRestaurants }, null, 2));
-
-    return res.status(201).json({
-      message: "Restaurant registered",
+    return successMsg(
+      res,
       newRestaurant,
-    });
+      "Restaurant registered successfully",
+      201,
+    );
   } catch (error) {
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+    return next(error);
   }
 }
 
-async function getAllRestaurants(req, res) {
+async function getAllRestaurants(req, res, next) {
   try {
-    const filePath = path.join(__dirname, "../db/restaurantsData.json");
-    const restaurantsData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    const ownerId = req.owner._id;
 
-    const allRestaurants = restaurantsData.allRestaurants;
-
-    if (!allRestaurants) {
-      return res.status(404).json({
-        message: "Restaurants not found",
-      });
+    if (!ownerId) {
+      const error = new Error("Not authorized, owner not found");
+      error.statusCode = 401;
+      return next(error);
     }
 
-    return res.status(200).json({
-      message: "Restaurants fetched Successfully",
-      allRestaurants,
-    });
+    const restaurants = await Restaurant.find({ owner: ownerId });
+
+    if (restaurants.length === 0) {
+      const error = new Error("No restaurant were found");
+      error.statusCode = 404;
+      return next(error);
+    }
+
+    return successMsg(
+      res,
+      restaurants,
+      "Restaurants fetched successfully",
+      200,
+    );
   } catch (error) {
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+    return next(error);
   }
 }
 
-async function getRestaurantById(req, res) {
+async function getRestaurantById(req, res, next) {
   try {
     const restaurantId = req.params.id;
+    const ownerId = req.owner._id
 
-    const filePath = path.join(__dirname, "../db/restaurantsData.json");
-    const restaurantsData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-
-    const allRestaurants = restaurantsData.allRestaurants;
-
-    const isRestaurantMatching = allRestaurants.findIndex(
-      (restaurant) => restaurant.id === restaurantId,
-    );
-
-    if (isRestaurantMatching === -1) {
-      return res.status(404).json({
-        message: "The restaurant is not found",
-      });
+    if(!restaurantId || !ownerId) {
+      const error = new Error("Something went wrong with request, please try again")
+      error.statusCode = 400
+      return next(error)
     }
 
-    const restaurantFound = allRestaurants[isRestaurantMatching];
+    const restaurant = await Restaurant.findOne({
+      _id: restaurantId,
+      owner: ownerId
+    })
 
-    return res.status(200).json({
-      message: "Restaurant found successfully",
-      restaurantFound,
-    });
+    if(!restaurant) {
+      const error = new Error("Restaurant not found, please try again")
+      error.statusCode = 404
+      return next(error)
+    }
+
+    return successMsg(res, restaurant, "Restaurant fetched successfully", 200)
+    
   } catch (error) {
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+    return next(error)
   }
 }
 
 async function removeRestaurant(req, res, next) {
   try {
     const restaurantId = req.params.id;
+    const ownerId = req.owner._id
 
-    const filePath = path.join(__dirname, "../db/restaurantsData.json");
-    const restaurantsData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-
-    let allRestaurants = restaurantsData.allRestaurants;
-
-    if (!allRestaurants) {
-      const error = new Error("Restaurant not found");
-      error.statusCode = 404;
-      return next(error);
+    if(!ownerId) {
+      const error = new Error("Not authorized, owner not found")
+      error.statusCode = 401
+      return next(error)
     }
 
-    const removedRestaurant = allRestaurants.filter(
-      (restaurant) => restaurant.id !== restaurantId,
-    );
+    const restaurant = await Restaurant.findOne({
+      _id: restaurantId,
+      owner: ownerId
+    })
 
-    allRestaurants = removedRestaurant;
+    if(!restaurant) {
+      const error = new Error("Restaurant not found")
+      error.statusCode = 404
+      return next(error) 
+    }
 
-    fs.writeFileSync(filePath, JSON.stringify({ allRestaurants }, null, 2));
+    await restaurant.deleteOne()
 
-    return successMsg(
-      res,
-      allRestaurants[removedRestaurant],
-      "Restaurant removed",
-      200,
-    );
+    return successMsg(res, {}, "Restaurant removed successfully", 200)
   } catch (error) {
     return next(error);
   }
