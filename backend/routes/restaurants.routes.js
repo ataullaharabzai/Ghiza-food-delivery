@@ -7,21 +7,25 @@ const router = express.Router();
 router.post(
   "/restaurants",
   isOwnerAuthenticated,
+  authorizeRoles("restaurantOwner", "admin"),
   restaurantController.saveRestaurant,
 );
 router.get(
   "/restaurants",
   isOwnerAuthenticated,
+  authorizeRoles("restaurantOwner", "admin"),
   restaurantController.getAllRestaurants,
 );
 router.get(
   "/restaurants/:id",
   isOwnerAuthenticated,
+  authorizeRoles("restaurantOwner", "admin"),
   restaurantController.getRestaurantById,
 );
 router.delete(
   "/restaurants/:id",
   isOwnerAuthenticated,
+  authorizeRoles("restaurantOwner", "admin"),
   restaurantController.removeRestaurant,
 );
 

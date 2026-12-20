@@ -22,8 +22,9 @@ async function setOrders(req, res, next) {
       return next(error);
     }
 
-    //FIXME: Restaurant is not storing in DB.  -> (CMS)
-    // TODO: Add calculation based on basePrice and unitPrice
+    // TODO: Add calculation out of setOrder function in another function for clean code
+    //       when is coming as a string, it should be real date
+    //       the orderType is when pickup it should be real date also
 
     const formattedItems = items.map((item) => ({
       name: item.name,
@@ -44,6 +45,7 @@ async function setOrders(req, res, next) {
       tip: String(tip),
       when,
       address: address || undefined,
+      note
     });
 
     if (!createOrder) {
