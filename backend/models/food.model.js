@@ -19,7 +19,15 @@ const foodSchema = mongoose.Schema(
       type: String,
       trim: true,
     },
-    portion: [
+    totalReviews: {
+      type: Number,
+      min: 0
+    },
+    restaurant: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Restaurant"
+    },
+    portions: [
       {
         name: {
           type: String,
@@ -33,7 +41,7 @@ const foodSchema = mongoose.Schema(
         },
       },
     ],
-    extraItem: [
+    extraItems: [
       {
         name: {
           type: String,
