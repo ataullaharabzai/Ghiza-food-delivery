@@ -1,6 +1,7 @@
 const express = require("express");
 const restaurantController = require("../controllers/restaurant.controller");
 const isOwnerAuthenticated = require("../middlewares/owner.middleware");
+const authorizeRoles = require("../middlewares/role.middleware")
 
 const router = express.Router();
 
