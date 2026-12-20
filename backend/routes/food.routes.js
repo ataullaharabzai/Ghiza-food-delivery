@@ -12,6 +12,7 @@ router.post("/foods", isOwnerAuthenticated, upload.single("avatar"), foodControl
 router.get('/foods', isOwnerAuthenticated, foodController.getAllFoods)
 router.get('/foods/:id', isOwnerAuthenticated, foodController.getFoodById)
 router.delete('/foods/:id', isOwnerAuthenticated, foodController.removeFood)
+router.patch('/foods/:id', isOwnerAuthenticated, foodController.updateFood)
 
 
 module.exports = router

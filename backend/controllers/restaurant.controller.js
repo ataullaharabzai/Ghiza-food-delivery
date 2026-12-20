@@ -166,6 +166,8 @@ async function removeRestaurant(req, res, next) {
   }
 }
 
+//TODO: create an update function for restaurant
+
 module.exports = {
   saveRestaurant,
   getAllRestaurants,

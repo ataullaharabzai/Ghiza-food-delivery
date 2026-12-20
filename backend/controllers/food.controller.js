@@ -20,22 +20,20 @@ async function setFood(req, res, next) {
       return next(error);
     }
 
-    //TODO: add cloudinary for food avatar
+    const foodImageLocalPath = req.file?.path;
 
-    const foodImageLocalPath = req.file?.path
-
-    if(!foodImageLocalPath) {
-      const error = new Error("Food image was not uploaded, tyr again")
-      error.statusCode = 400
-      return next(error)
+    if (!foodImageLocalPath) {
+      const error = new Error("Food image was not uploaded, tyr again");
+      error.statusCode = 400;
+      return next(error);
     }
 
-    const foodImage = await uploadFileToCloudinary(foodImageLocalPath)
+    const foodImage = await uploadFileToCloudinary(foodImageLocalPath);
 
-    if(!foodImage) {
-      const error = new Error("Something went wrong, image not uploaded")
-      error.statusCode = 400
-      return next(error)
+    if (!foodImage) {
+      const error = new Error("Something went wrong, image not uploaded");
+      error.statusCode = 400;
+      return next(error);
     }
 
     const restaurant = await Restaurant.findOne({
@@ -68,7 +66,7 @@ async function setFood(req, res, next) {
       extraItems,
       restaurant: restaurant._id,
       basePrice,
-      avatar: foodImage.url
+      avatar: foodImage.url,
     });
 
     return successMsg(res, newFood, "Food created successfully", 201);
@@ -79,24 +77,23 @@ async function setFood(req, res, next) {
 
 async function getAllFoods(req, res, next) {
   try {
-
     const restaurant = await Restaurant.findOne({
-      owner: req.owner._id
-    })
-    
-    const foods = await Food.find({
-      restaurant: restaurant._id
-    })
+      owner: req.owner._id,
+    });
 
-    if(foods.length === 0) {
-      const error = new Error("Foods were not found, pleas try again")
-      error.statusCode = 200
-      return next(error)
+    const foods = await Food.find({
+      restaurant: restaurant._id,
+    });
+
+    if (foods.length === 0) {
+      const error = new Error("Foods were not found, pleas try again");
+      error.statusCode = 200;
+      return next(error);
     }
 
     return successMsg(res, foods, "Foods fetched successfully", 200);
   } catch (error) {
-    return next(error)
+    return next(error);
   }
 }
 
@@ -104,22 +101,22 @@ async function getFoodById(req, res, next) {
   try {
     const foodId = req.params.id;
 
-    const restaurant = await Restaurant.findOne({owner: req.owner._id})
+    const restaurant = await Restaurant.findOne({ owner: req.owner._id });
 
     const food = await Food.findById({
       _id: foodId,
-      restaurant: restaurant._id
-    })
+      restaurant: restaurant._id,
+    });
 
-    if(!food) {
-      const error = new Error("Food was not found, please try again")
-      error.statusCode = 200
-      return next(error)
+    if (!food) {
+      const error = new Error("Food was not found, please try again");
+      error.statusCode = 200;
+      return next(error);
     }
 
     return successMsg(res, food, "Food matched", 200);
   } catch (error) {
-    return next(error)
+    return next(error);
   }
 }
 
@@ -128,21 +125,21 @@ async function removeFood(req, res, next) {
     const foodId = req.params.id;
 
     const restaurant = await Restaurant.findOne({
-      owner: req.owner._id
-    })
+      owner: req.owner._id,
+    });
 
     const food = await Food.findOne({
       _id: foodId,
-      restaurant: restaurant._id
-    })
+      restaurant: restaurant._id,
+    });
 
-    if(!food) {
-      const error = new Error("food not found")
-      error.statusCode = 404
-      return next(error)
+    if (!food) {
+      const error = new Error("food not found");
+      error.statusCode = 404;
+      return next(error);
     }
 
-    await food.deleteOne()
+    await food.deleteOne();
 
     return successMsg(res, {}, "Food removed successfully", 200);
   } catch (error) {
@@ -152,10 +149,44 @@ async function removeFood(req, res, next) {
 
 async function updateFood(req, res, next) {
   try {
-    
+    const { name, basePrice, description, portions, extraItems } = req.body;
+
+    const foodId = req.params.id;
+
+    const updates = {};
+    if (name) updates.name = name.trim();
+    if (basePrice) updates.basePrice = basePrice;
+    if (description) updates.description = description;
+    if (portions) updates.portions = portions;
+    if (extraItems) updates.extraItems = extraItems;
+
+    const restaurant = await Restaurant.findOne({ owner: req.owner._id });
+
+    const food = await Food.findById({
+      _id: foodId,
+      restaurant: restaurant._id,
+    });
+
+    const updatedFood = await Food.findByIdAndUpdate(
+      food._id,
+      {
+        $set: updates,
+      },
+      {
+        new: true,
+      },
+    );
+
+    if (!updatedFood) {
+      const error = new Error("Something went wrong, food not updated");
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    return successMsg(res, updatedFood, "Food info updated successfully", 200);
   } catch (error) {
-    
+    return next(error);
   }
 }
 
-module.exports = { setFood, getAllFoods, getFoodById, removeFood };
+module.exports = { setFood, getAllFoods, getFoodById, removeFood, updateFood };
