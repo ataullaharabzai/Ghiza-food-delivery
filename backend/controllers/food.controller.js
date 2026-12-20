@@ -61,53 +61,49 @@ async function setFood(req, res, next) {
   }
 }
 
-async function getAllFoods(req, res) {
+async function getAllFoods(req, res, next) {
   try {
-    const filePath = path.join(__dirname, "../db/foods.json");
-    const foodData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
 
-    const allPopularFoods = foodData.allPopularFoods;
+    const restaurant = await Restaurant.findOne({
+      owner: req.owner._id
+    })
+    
+    const foods = await Food.find({
+      restaurant: restaurant._id
+    })
 
-    if (!allPopularFoods) {
-      return res.status(404).json({
-        message: "Foods not found",
-      });
+    if(foods.length === 0) {
+      const error = new Error("Foods were not found, pleas try again")
+      error.statusCode = 200
+      return next(error)
     }
 
-    return successMsg(res, allPopularFoods, "Foods fetched successfully", 200);
+    return successMsg(res, foods, "Foods fetched successfully", 200);
   } catch (error) {
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+    return next(error)
   }
 }
 
-async function getFoodById(req, res) {
+async function getFoodById(req, res, next) {
   try {
     const foodId = req.params.id;
 
-    const filePath = path.join(__dirname, "../db/foods.json");
-    const foodData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    const restaurant = await Restaurant.findOne({owner: req.owner._id})
 
-    const allPopularFoods = foodData.allPopularFoods;
+    const food = await Food.findById({
+      _id: foodId,
+      restaurant: restaurant._id
+    })
 
-    const isFoodMatching = allPopularFoods.findIndex(
-      (food) => food.id === foodId,
-    );
-
-    if (isFoodMatching === -1) {
-      return res.status(404).json({
-        message: "The food is not found",
-      });
+    if(!food) {
+      const error = new Error("Food was not found, please try again")
+      error.statusCode = 200
+      return next(error)
     }
 
-    const foodMatched = allPopularFoods[isFoodMatching];
-
-    return successMsg(res, foodMatched, "Food matched", 200);
+    return successMsg(res, food, "Food matched", 200);
   } catch (error) {
-    return res.status(500).json({
-      message: "Internal server error",
-    });
+    return next(error)
   }
 }
 
@@ -115,26 +111,34 @@ async function removeFood(req, res, next) {
   try {
     const foodId = req.params.id;
 
-    const filePath = path.join(__dirname, "../db/foods.json");
-    const foodData = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    const restaurant = await Restaurant.findOne({
+      owner: req.owner._id
+    })
 
-    let allPopularFoods = foodData.allPopularFoods;
+    const food = await Food.findOne({
+      _id: foodId,
+      restaurant: restaurant._id
+    })
 
-    if (!allPopularFoods) {
-      const error = new Error("Food not found");
-      error.statusCode = 404;
-      return next(error);
+    if(!food) {
+      const error = new Error("food not found")
+      error.statusCode = 404
+      return next(error)
     }
 
-    const removedFood = allPopularFoods.filter((food) => food.id !== foodId);
+    await food.deleteOne()
 
-    allPopularFoods = removedFood;
-
-    fs.writeFileSync(filePath, JSON.stringify({ allPopularFoods }, null, 2));
-
-    return successMsg(res, allPopularFoods[removeFood], "Food removed", 200);
+    return successMsg(res, {}, "Food removed successfully", 200);
   } catch (error) {
     return next(error);
+  }
+}
+
+async function updateFood(req, res, next) {
+  try {
+    
+  } catch (error) {
+    
   }
 }
 

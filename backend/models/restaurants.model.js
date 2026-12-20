@@ -9,47 +9,45 @@ const restaurantSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      required: true
+      required: true,
     },
     email: {
       type: String,
-      required: true
+      required: true,
     },
     description: {
       type: String,
-      required: true
+      required: true,
     },
     logo: {
       type: String,
-      required: true
     },
     category: {
       type: String,
-      required: true
+      required: true,
     },
     openingHours: {
       type: Object,
-      default: "24 hours"
+      default: "24 hours",
     },
     minPrice: {
       type: Number,
-      required: true
+      required: true,
     },
     minPreparationTime: {
       type: String,
-      required: true
+      required: true,
     },
     businessLicenseNumber: {
       type: String,
-      required: true
+      required: true,
     },
     isAgreedToTheConditions: {
       type: Boolean,
-      default: false
+      default: false,
     },
     coverImage: {
       type: String,
-      required: true
     },
     address: {
       type: String,
@@ -58,18 +56,19 @@ const restaurantSchema = new mongoose.Schema(
     },
     city: {
       type: String,
-      required: true
+      required: true,
     },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Owner",
       required: true,
     },
-    orders: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Order",
-      default: 0
-    },
+    orders: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Order",
+      },
+    ],
     isVerified: {
       type: String,
       enum: ["Approved", "Rejected", "Pending"],
@@ -78,16 +77,16 @@ const restaurantSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["Open", "Close"],
-      default: "Open"
+      default: "Open",
     },
     deliveryFee: {
       type: String,
-      required: true
-    }
+      required: true,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Restaurant = mongoose.model("Restaurant", restaurantSchema);
 
-module.exports = Restaurant
+module.exports = Restaurant;

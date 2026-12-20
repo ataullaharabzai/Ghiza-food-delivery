@@ -16,6 +16,9 @@ async function saveRestaurant(req, res, next) {
       minPrice,
       status,
       deliveryFee,
+      minPreparationTime,
+      businessLicenseNumber,
+      isAgreedToTheConditions,
     } = req.body;
 
     const restaurantOwner = req.owner._id;
@@ -53,6 +56,9 @@ async function saveRestaurant(req, res, next) {
       status,
       owner: restaurantOwner,
       deliveryFee,
+      minPreparationTime,
+      businessLicenseNumber,
+      isAgreedToTheConditions,
     });
 
     if (!newRestaurant) {
