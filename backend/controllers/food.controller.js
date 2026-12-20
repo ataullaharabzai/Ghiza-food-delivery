@@ -1,6 +1,7 @@
 const { successMsg } = require("../utils/response.util");
 const Food = require("../models/food.model");
 const Restaurant = require("../models/restaurants.model");
+const uploadFileToCloudinary = require("../utils/cloudinary");
 
 async function setFood(req, res, next) {
   try {
@@ -12,9 +13,7 @@ async function setFood(req, res, next) {
       basePrice === null ||
       !description?.trim() ||
       !Array.isArray(portions) ||
-      !Array.isArray(extraItems) ||
-      portions.length === 0 ||
-      extraItems.length === 0
+      !Array.isArray(extraItems)
     ) {
       const error = new Error("Please fill all the information above");
       error.statusCode = 400;
@@ -22,6 +21,22 @@ async function setFood(req, res, next) {
     }
 
     //TODO: add cloudinary for food avatar
+
+    const foodImageLocalPath = req.file?.path
+
+    if(!foodImageLocalPath) {
+      const error = new Error("Food image was not uploaded, tyr again")
+      error.statusCode = 400
+      return next(error)
+    }
+
+    const foodImage = await uploadFileToCloudinary(foodImageLocalPath)
+
+    if(!foodImage) {
+      const error = new Error("Something went wrong, image not uploaded")
+      error.statusCode = 400
+      return next(error)
+    }
 
     const restaurant = await Restaurant.findOne({
       owner: req.owner._id,
@@ -53,6 +68,7 @@ async function setFood(req, res, next) {
       extraItems,
       restaurant: restaurant._id,
       basePrice,
+      avatar: foodImage.url
     });
 
     return successMsg(res, newFood, "Food created successfully", 201);
