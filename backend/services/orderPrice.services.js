@@ -1,3 +1,4 @@
+
 const calculateOrderPrice = ({
   food,
   portionName,
@@ -6,9 +7,19 @@ const calculateOrderPrice = ({
   tip = 0,
   deliveryFee = 0,
 }) => {
-  const basePrice = food.price;
+  if (!food) {
+    throw new Error("Food not found");
+  }
 
-  const portion = food.portions.find((item) => item.name === portionName);
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    throw new Error("Invalid food quantity");
+  }
+
+  const basePrice = food.basePrice;
+
+  const portion = food.portions.find(
+    (item) => item.name === portionName
+  );
 
   if (!portion) {
     throw new Error("Invalid portion selected");
@@ -20,26 +31,33 @@ const calculateOrderPrice = ({
 
   const extras = selectedExtras.map((selected) => {
     const extra = food.extraItems.find(
-      (item) => item._id.toString() === selected.id,
+      (item) => item._id.toString() === selected.id
     );
 
     if (!extra) {
-      throw new Error("Invalid extra items selected");
+      throw new Error("Invalid extra item selected");
     }
 
-    const itemQuantity = selected.quantity || 1;
+    const itemQuantity = selected.quantity ?? 1;
 
-    extraPrice += extra.price * itemQuantity;
+    if (!Number.isInteger(itemQuantity) || itemQuantity < 1) {
+      throw new Error("Invalid extra item quantity");
+    }
+
+    const total = extra.price * itemQuantity;
+
+    extraPrice += total;
 
     return {
       name: extra.name,
       price: extra.price,
       quantity: itemQuantity,
-      total: extra.price * itemQuantity,
+      total,
     };
   });
 
-  const singleFoodTotal = basePrice + extraPrice + portionPrice;
+  const singleFoodTotal =
+    basePrice + portionPrice + extraPrice;
 
   const foodSubtotal = singleFoodTotal * quantity;
 
@@ -58,3 +76,5 @@ const calculateOrderPrice = ({
     finalTotal,
   };
 };
+
+module.exports = calculateOrderPrice;

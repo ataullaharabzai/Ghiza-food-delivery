@@ -1,12 +1,12 @@
 const { successMsg } = require("../utils/response.util");
 const User = require("../models/auth.model");
 const Order = require("../models/order.model");
-
+const Food = require("../models/food.model");
+const calculateOrderPrice = require("../services/orderPrice.services");
 
 async function setOrders(req, res, next) {
   try {
-    const { items, orderType, when, note, tip, unitPrice, payment, address } = req.body;
-    console.log(req.body);
+    const { items, orderType, when, note, tip, payment, address } = req.body;
 
     const user = await User.findById(req.user._id);
 
@@ -22,30 +22,75 @@ async function setOrders(req, res, next) {
       return next(error);
     }
 
-    // TODO: Add calculation out of setOrder function in another function for clean code
-    //       when is coming as a string, it should be real date
-    //       the orderType is when pickup it should be real date also
+    const formattedAllItems = [];
+    let itemsSubtotal = 0;
+    let restaurantId = null
 
-    const formattedItems = items.map((item) => ({
-      name: item.name,
-      portions: item.portion,
-      spiceLevel: item.spice,
-      note: item.note,
-      extraItems: item.extras || [],
-      price: item.unitPrice ?? item.price,
-      quantity: item.quantity,
-    }));
+    for (const item of items) {
+      if (!item.foodId) {
+        const error = new Error("Invalid food ID");
+        error.statusCode = 400;
+        return next(error);
+      }
+
+      const food = await Food.findById(item.foodId);
+
+      if (!food) {
+        const error = new Error("The food wan not found");
+        error.statusCode = 404;
+        return next(error);
+      }
+
+      if(!restaurantId) {
+        restaurantId = food.restaurant
+      }
+
+      if(food.restaurant !== restaurantId) {
+        const error = new Error("You can only order from one restaurant at a time")
+        error.statusCode = 400
+        return next(error)
+      }
+
+      const priceDetails = calculateOrderPrice({
+        food,
+        portionName: item.portion,
+        selectedExtras: item.extras ?? [],
+        quantity,
+        tip: 0,
+        deliveryFee: 0,
+      });
+
+      itemsSubtotal += priceDetails.foodSubtotal;
+
+      formattedAllItems.push({
+        name: food.name,
+        portions: item.portion,
+        spiceLevel: item.spice,
+        note: item.note,
+        extraItems: priceDetails.extras.map((extra) => ({
+          item: extra.name,
+          price: extra.price,
+          quantity: extra.quantity,
+        })),
+        price: priceDetails.singleFoodTotal,
+        quantity,
+      });
+    }
+
+    const deliveryFee = Number(restaurant.deliveryFee);
+
+    const finalTotal = itemsSubtotal + tip + deliveryFee;
 
     const createOrder = await Order.create({
       customer: user,
-      items: formattedItems,
-      totalAmount: Number(unitPrice),
+      items: formattedAllItems,
+      totalAmount: finalTotal,
       orderType,
       payment,
       tip: String(tip),
       when,
       address: address || undefined,
-      note
+      note,
     });
 
     if (!createOrder) {
@@ -57,9 +102,19 @@ async function setOrders(req, res, next) {
     }
 
     user.orders.push(createOrder._id);
+    restaurant.orders.push(createOrder._id);
     await user.save({ validateBeforeSave: false });
+    await restaurant.save({ validateBeforeSave: false });
 
-    return successMsg(res, createOrder, "Order send successfully", 201);
+    return successMsg(
+      res,
+      {
+        order: createOrder,
+        priceDetails: { itemsSubtotal, tip, deliveryFee, finalTotal },
+      },
+      "Order send successfully",
+      201,
+    );
   } catch (error) {
     return next(error);
   }
