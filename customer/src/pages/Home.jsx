@@ -5,6 +5,7 @@ import FoodCard from "../components/FoodCard";
 import { Link } from "react-router-dom";
 import {getPopularFoods, getRestaurants, getFilterFoods} from '../api'
 import {useAuth} from '../contexts/AuthContext'
+import axios from "axios";
 
 function Home() {
   const [activeUser, setActiveUser] = useState({} || null);
@@ -14,15 +15,33 @@ function Home() {
   const {currentUser} = useAuth()
 
   useEffect(() => {
-    getPopularFoods().then(setPopularFoods)
+  async function getFoods() {
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/food/foods`,
+        { withCredentials: true }
+      );
+
+      console.log("Foods response:", response.data);
+
+      setPopularFoods(response.data.data || []);
+    } catch (error) {
+      console.error(
+        "Failed to fetch foods:",
+        error.response?.data || error.message
+      );
+    }
+  }
+
+  getFoods();
+}, []);
+
+  useEffect(() => {
+    getRestaurants().then(setRestaurants || [])
   }, [])
 
   useEffect(() => {
-    getRestaurants().then(setRestaurants)
-  }, [])
-
-  useEffect(() => {
-    getFilterFoods().then(setFilterFoods)
+    getFilterFoods().then(setFilterFoods || [])
   }, [])
 
   useEffect(() => {
@@ -41,7 +60,7 @@ function Home() {
       </div>
 
       <div className="filter-foods flex w-full flex-nowrap items-start justify-start gap-4 overflow-x-auto py-2">
-        {filterFoods.map((food) => (
+        {filterFoods?.map((food) => (
           <Link
             to={`/single-food/${food.id}`}
             className="flex w-20 shrink-0 flex-col items-center gap-1.5"
@@ -73,10 +92,10 @@ function Home() {
           </button>
         </div>
         <div className="flex min-w-0 items-stretch gap-3 overflow-x-auto pb-3">
-          {popularFoods.map((food) => (
+          {popularFoods?.map((food) => (
             <Link
-              key={food.id}
-              to={`/single-food/${food.id}`}
+              key={food._id}
+              to={`/single-food/${food._id}`}
               className="shrink-0"
             >
               <FoodCard {...food} />

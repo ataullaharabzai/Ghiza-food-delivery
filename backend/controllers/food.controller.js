@@ -77,6 +77,48 @@ async function setFood(req, res, next) {
 
 async function getAllFoods(req, res, next) {
   try {
+
+    //TODO: uncomment this part when the approved done by admin in dashboard
+    // const restaurants = await Restaurant.find({
+    //   isVerified: "Approved"
+    // })
+
+    // const restaurantIds = restaurants.map((restaurant) => restaurant._id)
+
+    const foods = await Food.find().populate("restaurant", "name logo address phone");
+
+    if (foods.length === 0) {
+      const error = new Error("Foods were not found, pleas try again");
+      error.statusCode = 200;
+      return next(error);
+    }
+
+    return successMsg(res, foods, "Foods fetched successfully", 200);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getFoodById(req, res, next) {
+  try {
+    const foodId = req.params.id;
+
+    const food = await Food.findById(foodId).populate("restaurant", "name logo address phone");
+
+    if (!food) {
+      const error = new Error("Food was not found, please try again");
+      error.statusCode = 200;
+      return next(error);
+    }
+
+    return successMsg(res, food, "Food matched", 200);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getAllFoodsForOwner(req, res, next) {
+  try {
     const restaurant = await Restaurant.findOne({
       owner: req.owner._id,
     });
@@ -97,7 +139,7 @@ async function getAllFoods(req, res, next) {
   }
 }
 
-async function getFoodById(req, res, next) {
+async function getFoodByIdForOwner(req, res, next) {
   try {
     const foodId = req.params.id;
 
@@ -189,4 +231,12 @@ async function updateFood(req, res, next) {
   }
 }
 
-module.exports = { setFood, getAllFoods, getFoodById, removeFood, updateFood };
+module.exports = {
+  setFood,
+  getAllFoods,
+  getFoodById,
+  removeFood,
+  updateFood,
+  getAllFoodsForOwner,
+  getFoodByIdForOwner,
+};

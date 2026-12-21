@@ -13,24 +13,26 @@ router.post(
   upload.single("avatar"),
   foodController.setFood,
 );
+
+router.get("/foods", foodController.getAllFoods);
+router.get("/foods/:id", foodController.getFoodById);
+
+// For a restaurant owner to see it's own data (Dashboard)
 router.get(
-  "/foods",
+  "/owner/foods",
   isOwnerAuthenticated,
-  authorizeRoles("restaurantOwner", "admin"),
+  authorizeRoles("restaurantOwner"),
   foodController.getAllFoods,
 );
-router.get(
-  "/foods/:id",
-  isOwnerAuthenticated,
-  authorizeRoles("restaurantOwner", "admin"),
-  foodController.getFoodById,
-);
+
+
 router.delete(
   "/foods/:id",
   isOwnerAuthenticated,
   authorizeRoles("restaurantOwner", "admin"),
   foodController.removeFood,
 );
+
 router.patch(
   "/foods/:id",
   isOwnerAuthenticated,

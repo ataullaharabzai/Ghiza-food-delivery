@@ -12,12 +12,12 @@ import {
   Loader2,
 } from "lucide-react";
 import { useParams } from "react-router-dom";
-import { getFilterFoods, getPopularFoods } from "../api";
 import { useCard } from "../contexts/CheckCardContext";
 import { useFavorites } from "../contexts/FavoritesProvider";
 import Toast from "../components/Toast";
 import BackButton from "../components/BackButton";
-import {nanoid} from 'nanoid'
+import { nanoid } from "nanoid";
+import axios from "axios";
 
 const spice_level = ["Mild", "Medium", "Hot", "Extra Hot"];
 
@@ -42,31 +42,42 @@ const SingleFood = () => {
   const [quantity, setQuantity] = useState(1);
   const [selectedExtras, setSelectedExtras] = useState([]);
   const [isFavorite, setIsFavorite] = useState(false);
-  const [popularFoods, setPopularFoods] = useState([]);
-  const [foodFilter, setFoodFilter] = useState([]);
+  const [food, setFood] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
-  const [showToast, setShowToast] = useState(false)
+  const [showToast, setShowToast] = useState(false);
 
   const { addCard } = useCard();
   const { addFavoriteFood } = useFavorites();
   const { id } = useParams();
 
   useEffect(() => {
-    getPopularFoods()
-      .then(setPopularFoods)
-      .catch(setLoadError)
-      .finally(() => setIsLoading(false));
-  }, []);
+    async function getSingleFood() {
+      try {
+        setIsLoading(true);
 
-  useEffect(() => {
-    getFilterFoods()
-      .then(setFoodFilter)
-      .catch(setLoadError)
-      .finally(() => setIsLoading(false));
-  }, []);
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/food/foods/${id}`,
+          { withCredentials: true },
+        );
 
-  const food = [...popularFoods, ...foodFilter].find((item) => item.id === id);
+        console.log("Single food:", response.data);
+
+        setFood(response.data.data);
+      } catch (error) {
+        console.error(
+          "Failed to fetch food:",
+          error.response?.data?.message || error.message,
+        );
+        setLoadError(error.response?.data?.message || "Failed to load food");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    getSingleFood();
+  }, [id]);
+
 
   if (isLoading) {
     return (
@@ -88,7 +99,7 @@ const SingleFood = () => {
     return <p className="p-6">The food you're looking for was not found.</p>;
   }
 
-  const normalPrice = food.price;
+  const normalPrice = food.basePrice;
 
   const extrasTotal = selectedExtras.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -128,12 +139,11 @@ const SingleFood = () => {
 
   const handleCard = () => {
     addCard({
-      id: nanoid(),
-      foodId: food.id,
+      foodId: food._id,
       name: food.name,
-      image: food.image,
+      image: food.avatar,
       description: food.description,
-      restaurant: food.restaurant,
+      restaurant: food.restaurant._id,
       price: unitPrice,
       unitPrice,
       basePrice: normalPrice,
@@ -142,7 +152,7 @@ const SingleFood = () => {
       extras: selectedExtras,
       quantity,
     });
-    setShowToast(true)
+    setShowToast(true);
     // navigate("/cart");
   };
 
@@ -304,7 +314,10 @@ const SingleFood = () => {
                     >
                       <Minus size={16} />
                     </button>
-                    <span className="w-5 text-center text-sm" aria-live="polite">
+                    <span
+                      className="w-5 text-center text-sm"
+                      aria-live="polite"
+                    >
                       {extraQuantity}
                     </span>
                     <button
@@ -366,9 +379,12 @@ const SingleFood = () => {
           </button>
         </div>
       </div>
-        {showToast && (
-          <Toast message={`Added to cart! Enjoy 😋`} onClose={() => setShowToast(false)} />
-        )}
+      {showToast && (
+        <Toast
+          message={`Added to cart! Enjoy 😋`}
+          onClose={() => setShowToast(false)}
+        />
+      )}
     </main>
   );
 };
