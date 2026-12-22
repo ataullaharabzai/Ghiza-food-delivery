@@ -77,7 +77,6 @@ async function setFood(req, res, next) {
 
 async function getAllFoods(req, res, next) {
   try {
-
     //TODO: uncomment this part when the approved done by admin in dashboard
     // const restaurants = await Restaurant.find({
     //   isVerified: "Approved"
@@ -85,7 +84,10 @@ async function getAllFoods(req, res, next) {
 
     // const restaurantIds = restaurants.map((restaurant) => restaurant._id)
 
-    const foods = await Food.find().populate("restaurant", "name logo address phone");
+    const foods = await Food.find().populate(
+      "restaurant",
+      "name logo address phone",
+    );
 
     if (foods.length === 0) {
       const error = new Error("Foods were not found, pleas try again");
@@ -103,7 +105,9 @@ async function getFoodById(req, res, next) {
   try {
     const foodId = req.params.id;
 
-    const food = await Food.findById(foodId).populate("restaurant", "name logo address phone");
+    const food = await Food.findById(foodId)
+      .populate("restaurant", "name logo address phone")
+      .populate("totalReviews");
 
     if (!food) {
       const error = new Error("Food was not found, please try again");
