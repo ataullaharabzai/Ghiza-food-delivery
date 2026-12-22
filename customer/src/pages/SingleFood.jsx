@@ -21,26 +21,28 @@ import axios from "axios";
 
 const spice_level = ["Mild", "Medium", "Hot", "Extra Hot"];
 
-const portions = [
-  { label: "Normal", extra: 0 },
-  { label: "Large", extra: 60 },
-  { label: "Family", extra: 120 },
-];
+// const portions = [
+//   { label: "Normal", extra: 0 },
+//   { label: "Large", extra: 60 },
+//   { label: "Family", extra: 120 },
+// ];
 
-const extraItems = [
-  { item: "Extra Naan", price: 10, quantity: 0 },
-  { item: "Small Cola", price: 25, quantity: 0 },
-  { item: "Large Cola", price: 60, quantity: 0 },
-  { item: "Salad Side", price: 35, quantity: 0 },
-  { item: "Green Chutney", price: 15, quantity: 0 },
-  { item: "Doogh", price: 25, quantity: 0 },
-];
+// const extraItems = [
+//   { item: "Extra Naan", price: 10, quantity: 0 },
+//   { item: "Small Cola", price: 25, quantity: 0 },
+//   { item: "Large Cola", price: 60, quantity: 0 },
+//   { item: "Salad Side", price: 35, quantity: 0 },
+//   { item: "Green Chutney", price: 15, quantity: 0 },
+//   { item: "Doogh", price: 25, quantity: 0 },
+// ];
 
 const SingleFood = () => {
   const [spice, setSpice] = useState("Mild");
-  const [portion, setPortion] = useState(portions[0]);
+  const [portions, setPortions] = useState([]);
+  const [selectedPortion, setSelectedPortion] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [selectedExtras, setSelectedExtras] = useState([]);
+  const [extras, setExtras] = useState([]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [food, setFood] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -63,7 +65,13 @@ const SingleFood = () => {
 
         console.log("Single food:", response.data);
 
-        setFood(response.data.data);
+        const fetchedFood = response.data.data;
+
+        setFood(fetchedFood);
+        setPortions(fetchedFood.portions || []);
+        setSelectedPortion(fetchedFood.portions?.[0] || null);
+        setExtras(fetchedFood.extraItems || []);
+        setSelectedExtras([]);
       } catch (error) {
         console.error(
           "Failed to fetch food:",
@@ -77,7 +85,6 @@ const SingleFood = () => {
 
     getSingleFood();
   }, [id]);
-
 
   if (isLoading) {
     return (
@@ -106,19 +113,21 @@ const SingleFood = () => {
     0,
   );
 
-  const total = (normalPrice + portion.extra + extrasTotal) * quantity;
-  const unitPrice = normalPrice + portion.extra + extrasTotal;
+  const portionPrice = selectedPortion?.price || 0;
+
+  const total = (normalPrice + portionPrice + extrasTotal) * quantity;
+  const unitPrice = normalPrice + portionPrice + extrasTotal;
 
   const increaseExtra = (item) => {
     setSelectedExtras((current) => {
-      const selectedExtra = current.find((extra) => extra.item === item.item);
+      const selectedExtra = current.find((extra) => extra.name === item.name);
 
       if (!selectedExtra) {
         return [...current, { ...item, quantity: 1 }];
       }
 
       return current.map((extra) =>
-        extra.item === item.item
+        extra.name === item.name
           ? { ...extra, quantity: extra.quantity + 1 }
           : extra,
       );
@@ -129,7 +138,7 @@ const SingleFood = () => {
     setSelectedExtras((current) =>
       current
         .map((extra) =>
-          extra.item === item.item
+          extra.name === item.name
             ? { ...extra, quantity: extra.quantity - 1 }
             : extra,
         )
@@ -147,7 +156,7 @@ const SingleFood = () => {
       price: unitPrice,
       unitPrice,
       basePrice: normalPrice,
-      portion: portion.label,
+      portion: selectedPortion?.name,
       spice,
       extras: selectedExtras,
       quantity,
@@ -204,16 +213,15 @@ const SingleFood = () => {
 
           <p className="mt-2 text-base text-(--metadata)">{food.description}</p>
 
+          <p className="mt-2 text-base text-(--metadata)">
+            {food.restaurant?.name || "Restaurant not available"}
+          </p>
+
           <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-(--metadata)">
             <div className="flex items-center gap-2">
               <Star size={15} className="fill-current text-(--text)" />
-
-              <span>
-                <span className="font-semibold text-(--text)">
-                  {food.rating}
-                </span>{" "}
-                (324 reviews)
-              </span>
+              <span>{food.rating.toFixed(1)}</span>
+              <span>({food.totalReviews ?? 0} reviews)</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -260,21 +268,21 @@ const SingleFood = () => {
           <div className="mt-3 grid grid-cols-2 gap-2">
             {portions.map((item) => (
               <button
-                key={item.label}
+                key={item._id}
                 type="button"
-                onClick={() => setPortion(item)}
-                aria-pressed={portion.label === item.label}
+                onClick={() => setSelectedPortion(item)}
+                aria-pressed={selectedPortion?._id === item._id}
                 className={`rounded-full border px-2 py-2.5 text-md ${
-                  portion.label === item.label
+                  selectedPortion?._id === item._id
                     ? "border-(--primary) bg-(--highlight) text-(--primary)"
                     : "border-(--border) bg-(--surface) text-(--text)"
                 }`}
               >
-                {item.label}
+                {item.name}
 
-                {item.extra > 0 && (
+                {item.price > 0 && (
                   <span className="ml-1 text-xs text-(--metadata)">
-                    (+AFN {item.extra})
+                    (+AFN {item.price})
                   </span>
                 )}
               </button>
@@ -287,19 +295,19 @@ const SingleFood = () => {
           </div>
 
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {extraItems.map((item) => {
+            {extras.map((item) => {
               const selectedExtra = selectedExtras.find(
-                (extra) => extra.item === item.item,
+                (extra) => extra.name === item.name,
               );
               const extraQuantity = selectedExtra?.quantity || 0;
 
               return (
                 <div
-                  key={item.item}
+                  key={item._id}
                   className="flex items-center justify-between gap-2 rounded-xl border border-(--border) px-3 py-2"
                 >
                   <div>
-                    <p className="text-sm text-(--text)">{item.item}</p>
+                    <p className="text-sm text-(--text)">{item.name}</p>
                     <p className="text-xs text-(--metadata)">
                       AFN {item.price} each
                     </p>
@@ -307,7 +315,7 @@ const SingleFood = () => {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      aria-label={`Decrease ${item.item} quantity`}
+                      aria-label={`Decrease ${item.name} quantity`}
                       onClick={() => decreaseExtra(item)}
                       disabled={extraQuantity === 0}
                       className="flex h-8 w-8 items-center justify-center rounded-full border border-(--border) disabled:opacity-40"
@@ -322,7 +330,7 @@ const SingleFood = () => {
                     </span>
                     <button
                       type="button"
-                      aria-label={`Increase ${item.item} quantity`}
+                      aria-label={`Increase ${item.name} quantity`}
                       onClick={() => increaseExtra(item)}
                       className="flex h-8 w-8 items-center justify-center rounded-full border border-(--border)"
                     >
