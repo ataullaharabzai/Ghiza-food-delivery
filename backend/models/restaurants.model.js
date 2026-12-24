@@ -80,7 +80,7 @@ const restaurantSchema = new mongoose.Schema(
       default: "Open",
     },
     deliveryFee: {
-      type: String,
+      type: Number,
       required: true,
     },
   },

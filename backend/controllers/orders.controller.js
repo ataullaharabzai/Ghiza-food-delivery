@@ -6,55 +6,96 @@ const calculateOrderPrice = require("../services/orderPrice.services");
 
 async function setOrders(req, res, next) {
   try {
-    const { items, orderType, when, note, tip, payment, address } = req.body;
+    const {
+      items,
+      orderType,
+      when,
+      note,
+      tip = 0,
+      payment,
+      address,
+    } = req.body;
 
     const user = await User.findById(req.user._id);
 
     if (!user) {
-      const error = new Error("Not authorized, user not found");
+      const error = new Error("User not found or not authorized");
       error.statusCode = 401;
       return next(error);
     }
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      const error = new Error("Order must contain at least one item.");
+    if (!Array.isArray(items) || items.length === 0) {
+      const error = new Error("Order must contain at least one item");
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    const tipAmount = Number(tip);
+
+    if (![0, 20, 50, 100].includes(tipAmount)) {
+      const error = new Error("Invalid tip amount");
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    if (orderType === "Delivery" && !address) {
+      const error = new Error("Delivery address is required");
       error.statusCode = 400;
       return next(error);
     }
 
     const formattedAllItems = [];
     let itemsSubtotal = 0;
-    let restaurantId = null
+    let restaurant = null;
 
     for (const item of items) {
       if (!item.foodId) {
-        const error = new Error("Invalid food ID");
+        const error = new Error("Food ID is required");
         error.statusCode = 400;
         return next(error);
       }
 
-      const food = await Food.findById(item.foodId);
+      const quantity = Number(item.quantity);
+
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        const error = new Error("Invalid food quantity");
+        error.statusCode = 400;
+        return next(error);
+      }
+
+      const food = await Food.findById(item.foodId).populate("restaurant");
 
       if (!food) {
-        const error = new Error("The food wan not found");
+        const error = new Error("Food not found");
         error.statusCode = 404;
         return next(error);
       }
 
-      if(!restaurantId) {
-        restaurantId = food.restaurant
+      if (!food.restaurant) {
+        const error = new Error("This food has no associated restaurant");
+        error.statusCode = 400;
+        return next(error);
       }
 
-      if(food.restaurant !== restaurantId) {
-        const error = new Error("You can only order from one restaurant at a time")
-        error.statusCode = 400
-        return next(error)
+      if (!restaurant) {
+        restaurant = food.restaurant;
+      } else if (restaurant._id.toString() !== food.restaurant._id.toString()) {
+        const error = new Error(
+          "You can only order from one restaurant at a time",
+        );
+        error.statusCode = 400;
+        return next(error);
       }
+
+      const selectedExtras = (item.extras || []).map((extra) => ({
+        id: extra.id || extra._id,
+        quantity: Number(extra.quantity ?? 1),
+      }));
 
       const priceDetails = calculateOrderPrice({
         food,
         portionName: item.portion,
-        selectedExtras: item.extras ?? [],
+        selectedExtras,
         quantity,
         tip: 0,
         deliveryFee: 0,
@@ -77,42 +118,47 @@ async function setOrders(req, res, next) {
       });
     }
 
-    const deliveryFee = Number(restaurant.deliveryFee);
+    const deliveryFee =
+      orderType === "Pickup" ? 0 : Number(restaurant.deliveryFee ?? 0);
 
-    const finalTotal = itemsSubtotal + tip + deliveryFee;
-
-    const createOrder = await Order.create({
-      customer: user,
-      items: formattedAllItems,
-      totalAmount: finalTotal,
-      orderType,
-      payment,
-      tip: String(tip),
-      when,
-      address: address || undefined,
-      note,
-    });
-
-    if (!createOrder) {
-      const error = new Error(
-        "Something went wrong while sending the order, pleas try again",
-      );
+    if (!Number.isFinite(deliveryFee) || deliveryFee < 0) {
+      const error = new Error("Invalid restaurant delivery fee");
       error.statusCode = 400;
       return next(error);
     }
 
+    const finalTotal = itemsSubtotal + tipAmount + deliveryFee;
+
+    const createOrder = await Order.create({
+      customer: user._id,
+      restaurant: restaurant._id,
+      items: formattedAllItems,
+      totalAmount: finalTotal,
+      orderType,
+      payment,
+      tip: String(tipAmount),
+      when,
+      address: orderType === "Delivery" ? address : undefined,
+      note,
+    });
+
     user.orders.push(createOrder._id);
     restaurant.orders.push(createOrder._id);
-    await user.save({ validateBeforeSave: false });
-    await restaurant.save({ validateBeforeSave: false });
+   await user.save({ validateBeforeSave: false }),
+   await restaurant.save({ validateBeforeSave: false })
 
     return successMsg(
       res,
       {
         order: createOrder,
-        priceDetails: { itemsSubtotal, tip, deliveryFee, finalTotal },
+        priceDetails: {
+          itemsSubtotal,
+          tip: tipAmount,
+          deliveryFee,
+          finalTotal,
+        },
       },
-      "Order send successfully",
+      "Order sent successfully",
       201,
     );
   } catch (error) {

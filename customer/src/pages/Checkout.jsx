@@ -27,6 +27,8 @@ function Checkout() {
   const isPickup = mode === "pickup";
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [restaurant, setRestaurant] = useState("");
+  const [food, setFood] = useState([]);
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(true);
   const [addressError, setAddressError] = useState("");
   const [scheduleLater, setScheduleLater] = useState(false);
@@ -88,8 +90,12 @@ function Checkout() {
       total + (item.unitPrice ?? item.price) * (item.quantity || 1),
     0,
   );
-  const deliveryFee = isPickup ? 0 : 60;
+
+  const deliveryFee = isPickup ? 0 : Number(restaurant?.deliveryFee);
+  console.log(deliveryFee)
+
   const total = subtotal + deliveryFee + (isPickup ? 0 : tip);
+
   const pickupRestaurant =
     cartItems.find((item) => item.restaurant)?.restaurant || "Ghiza kitchen";
   const selectedAddress = addresses.find(
@@ -120,28 +126,22 @@ function Checkout() {
     setIsSubmitting(true);
     try {
       const formData = {
-        items: cartItems,
-        unitPrice: cartItems.reduce((total, item) => total + item.price, 0),
+        items: cartItems.map((item) => ({
+          foodId: item.foodId,
+          portion: item.portion,
+          spice: item.spice,
+          extras: item.extras,
+          quantity: item.quantity,
+          note: item.note,
+        })),
         address: isPickup ? null : selectedAddressId,
-        note: note,
+        note,
         tip: isPickup ? 0 : tip,
         payment: paymentMethod,
-        when: scheduleLater
-          ? `${scheduledDate} ${scheduledTime}`
-          : "As soon as possible",
-        scheduledDate: scheduleLater ? scheduledDate : null,
-        scheduledTime: scheduleLater ? scheduledTime : null,
-        paymentDetails:
-          paymentMethod === "HesabPay"
-            ? { phoneNumber: hesabPayPhone.trim() }
-            : null,
-
+        when: scheduleLater ? "Schedule for later" : "As soon as possible",
         orderType: isPickup ? "Pickup" : "Delivery",
       };
       console.log(formData.items);
-      console.log(formData.extraItems);
-      console.log(formData.unitPrice);
-      console.log(formData.note);
 
       const response = await axios.post(
         `${import.meta.env.VITE_API_URL}/order/orders`,
@@ -160,6 +160,43 @@ function Checkout() {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    async function getFoodAndRestaurantRelatedData() {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/food/foods`,
+          { withCredentials: true },
+        );
+
+        const foods = response.data.data;
+
+        setFood(foods);
+
+        const cartRestaurantId = cartItems[0]?.restaurant;
+
+        const restaurantData = foods.find(
+          (item) =>
+            item.restaurant?._id?.toString() === cartRestaurantId?.toString(),
+        )?.restaurant;
+
+        if (!restaurantData) {
+          throw new Error("Restaurant not found");
+        }
+
+        setRestaurant(restaurantData);
+      } catch (error) {
+        console.error(
+          "Failed to fetch restaurant:",
+          error.response?.data?.message || error.message,
+        );
+      }
+    }
+
+    if (cartItems.length > 0) {
+      getFoodAndRestaurantRelatedData();
+    }
+  }, [cartItems]);
 
   return (
     <div className="min-h-screen bg-(--bg) pb-20 text-(--text) md:pb-10">
@@ -438,7 +475,7 @@ function Checkout() {
             <span className="text-(--metadata)">
               {isPickup ? "Pickup" : "Delivery"}
             </span>
-            <span>{deliveryFee ? `AFN ${deliveryFee}` : "Free"}</span>
+            <span>{deliveryFee ? `AFN ${deliveryFee}` : "Free delivery"}</span>
           </div>
           {!isPickup && (
             <div className="mt-2 flex justify-between text-sm">
