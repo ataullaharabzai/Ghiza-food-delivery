@@ -6,9 +6,9 @@ const restaurantRoute = require("./routes/restaurants.routes");
 const foodRoute = require("./routes/food.routes");
 const favoriteRoute = require("./routes/favoriteFoods.routes");
 const orderRoute = require("./routes/orders.routes");
-const filesRoutes = require('./routes/files.routes')
+const filesRoutes = require("./routes/files.routes");
 const addressRoute = require("./routes/address.routes");
-const ownerRoute = require("./routes/restaurantOwner.routes")
+const ownerRoute = require("./routes/restaurantOwner.routes");
 const errorMsg = require("./middlewares/error.middleware");
 const connectDB = require("./config/db");
 const cookieParser = require("cookie-parser");
@@ -17,12 +17,25 @@ const session = require("express-session");
 
 const PORT = process.env.PORT;
 const app = express();
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+];
+
 app.use(
   cors({
-    origin: "http://localhost:5174",
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   }),
 );
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
@@ -49,7 +62,7 @@ app.use("/api/favorite", favoriteRoute); //Favorite API
 app.use("/api/order", orderRoute); // Order API
 app.use("/api/files", filesRoutes); // Order API
 app.use("/api/addresses", addressRoute); // Address API
-app.use("/api/owner", ownerRoute) // Restaurant owner API
+app.use("/api/owner", ownerRoute); // Restaurant owner API
 
 app.use(errorMsg); // Centralized error message
 module.exports = app;

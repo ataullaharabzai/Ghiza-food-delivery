@@ -42,7 +42,7 @@ async function googleRedirect(req, res, _) {
 
 async function ownerRegister(req, res, next) {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone } = req.body; 
 
     // error on empty fields
     if ([name, email, password, phone].some((field) => field?.trim() === "")) {
@@ -123,9 +123,6 @@ async function activeOwner(req, res, next) {
 async function ownerLogin(req, res, next) {
   try {
     const { identifier, password } = req.body;
-
-    // console.log(identifier)
-    // console.log(password)
 
     if (!identifier || !password) {
       const error = new Error("Email/phone number and password is required");

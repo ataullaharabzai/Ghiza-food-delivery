@@ -1,9 +1,18 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "../App.css";
+import axios from "axios";
+
+
 function Login() {
   const [isSignup, setIsSignup] = useState(false);
-  const [formData, setFormData] = useState({name: "", email: "", password: "", phone: ""});
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    phone: "",
+  });
+  const [identifier, setIdentifier] = useState("");
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -11,46 +20,47 @@ function Login() {
 
   function handleChange(e) {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
-    const { name, email, password, phone } = formData;
-
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
+    if (!isSignup && (!identifier.trim() || !formData.password)) {
+      setError("Please enter your email or phone number and password.");
       return;
     }
 
-    if (isSignup && (!name.trim() || !phone.trim())) {
-      setError("Please enter your full name or phone number.");
-      return;
-    }
+    try {
+      setLoading(true);
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/${isSignup ? "register" : "login"}`,
+        isSignup
+          ? formData
+          : { identifier: identifier.trim(), password: formData.password },
+        { withCredentials: true },
+      );
 
-    setLoading(true);
-    if (isSignup) {
-      setIsSignup(false);
-      setFormData({ name: "", email: email.trim(), password: "", phone: "" });
-      setError("Account created locally. Please log in.");
-    } else {
-      localStorage.setItem("isLoggedIn", "true");
-      localStorage.setItem("token", "frontend-only");
-      localStorage.setItem("user", JSON.stringify({ name: name || "Rafiq Khan", email: email.trim(), phone }));
       navigate("/", { replace: true });
+    } catch (requestError) {
+      console.error(requestError);
+      setError(
+        requestError.response?.data?.message ||
+          `Unable to ${isSignup ? "create account" : "log in"}. Please try again.`,
+      );
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
+
+  const handleGoogleLogin = () => {
+    window.location.href = "http://localhost:3000/api/owner/google";
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -75,13 +85,15 @@ function Login() {
               <div className="flex items-start gap-3 text-md leading-7 text-slate-200">
                 <span className="text-xl text-(--white)">•</span>
                 <p>
-                  Orders, menu, discount codes, users, reviews and payouts
-                  in one place
+                  Orders, menu, discount codes, users, reviews and payouts in
+                  one place
                 </p>
               </div>
               <div className="flex items-start gap-3 text-md leading-7 text-slate-200">
                 <span className="text-xl text-(--white)">•</span>
-                <p>Every action is scoped to the signed-in role and restaurant</p>
+                <p>
+                  Every action is scoped to the signed-in role and restaurant
+                </p>
               </div>
             </div>
           </div>
@@ -129,7 +141,9 @@ function Login() {
                     ? "bg-white text-(--warn) shadow-sm"
                     : "text-slate-500"
                 }`}
-              >Login</button>
+              >
+                Login
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -144,47 +158,60 @@ function Login() {
               >
                 Sign Up
               </button>
-
             </div>
 
-            <form
-              className="space-y-6"
-              onSubmit={handleSubmit}
-            >
-
+            <form className="space-y-6" onSubmit={handleSubmit}>
+              <div className="w-full flex justify-center items-center">
+                <button
+                  className="border px-4 py-2 rounded-sm cursor-pointer hover:bg-gray-50"
+                  onClick={handleGoogleLogin}
+                >
+                  Continue with Google
+                </button>
+              </div>
               {isSignup && (
-  <div>
-    <label
-      htmlFor="fullName"
-      className="mb-2 block text-[11px] font-bold tracking-[1.2px] text-slate-700"
-    >
-      Full Name
-    </label>
-    <input
-      id="name"
-      type="tel"
-      name="name"
-      placeholder="Enter your Full Name"
-      autoComplete="tel"
-      value={formData.name}
-      onChange={handleChange}
-      className="h-13 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-(--warn) focus:bg-white focus:ring-4 focus:ring-sky-600/10"
-    />
-  </div>
-)}
+                <div>
+                  <label
+                    htmlFor="fullName"
+                    className="mb-2 block text-[11px] font-bold tracking-[1.2px] text-slate-700"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="name"
+                    type="tel"
+                    name="name"
+                    placeholder="Enter your Full Name"
+                    autoComplete="tel"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className="h-13 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-(--warn) focus:bg-white focus:ring-4 focus:ring-sky-600/10"
+                  />
+                </div>
+              )}
               <div>
                 <label
-                  htmlFor="email"
+                  htmlFor={isSignup ? "email" : "identifier"}
                   className="mb-2 block text-[11px] font-bold tracking-[1.2px] text-slate-700"
-                >WORK EMAIL</label>
+                >
+                  {isSignup ? "WORK EMAIL" : "EMAIL OR PHONE NUMBER"}
+                </label>
                 <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter your email"
-                  autoComplete="email"
+                  id={isSignup ? "email" : "identifier"}
+                  type={isSignup ? "email" : "text"}
+                  name={isSignup ? "email" : "identifier"}
+                  value={isSignup ? formData.email : identifier}
+                  onChange={
+                    isSignup
+                      ? handleChange
+                      : (e) => setIdentifier(e.target.value)
+                  }
+                  placeholder={
+                    isSignup
+                      ? "Enter your email"
+                      : "Enter your email or phone number"
+                  }
+                  autoComplete={isSignup ? "email" : "username"}
                   className="h-13 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-(--warn) focus:bg-white focus:ring-4 focus:ring-sky-600/10"
                 />
               </div>
@@ -193,7 +220,10 @@ function Login() {
                 <label
                   htmlFor="password"
                   className="mb-2 block text-[11px] font-bold tracking-[1.2px] text-slate-700"
-                > PASSWORD</label>
+                >
+                  {" "}
+                  PASSWORD
+                </label>
 
                 <input
                   id="password"
@@ -212,7 +242,9 @@ function Login() {
                   <label
                     htmlFor="phone"
                     className="mb-2 block text-[11px] font-bold tracking-[1.2px] text-slate-700"
-                  >PHONE NUMBER</label>
+                  >
+                    PHONE NUMBER
+                  </label>
 
                   <input
                     id="phone"
@@ -239,19 +271,14 @@ function Login() {
                     : "Login"}
               </button>
 
-              {error && (
-                <p className="text-sm text-red-600">
-                  {error}
-                </p>
-              )}
-
+              {error && <p className="text-sm text-red-600">{error}</p>}
             </form>
 
             <p className="mt-7 text-xs leading-6 text-slate-500">
               {isSignup
                 ? "Already have an account? "
                 : "Forgot your password? "}
-              
+
               <button
                 type="button"
                 onClick={() => {
@@ -260,10 +287,11 @@ function Login() {
                 }}
                 className="font-semibold text-(--warn) hover:underline"
               >
-                {isSignup ? "Login here." : "Ask your restaurant owner to resend the invite."}
+                {isSignup
+                  ? "Login here."
+                  : "Ask your restaurant owner to resend the invite."}
               </button>
             </p>
-
           </div>
         </section>
       </div>
