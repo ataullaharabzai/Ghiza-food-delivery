@@ -20,7 +20,7 @@ function FoodCard({ name, image, description, price, rating, restaurant }) {
           </p>
 
           <p className="mt-1 truncate text-[10px] text-(--metadata) sm:text-xs">
-            {restaurant.name} · ★ {rating}
+            {restaurant?.name || "Restaurant not available"} · ★ {rating}
           </p>
 
           <p className="mt-1 truncate text-sm font-bold text-(--primary-hover)">
