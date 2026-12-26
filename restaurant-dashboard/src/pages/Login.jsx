@@ -39,7 +39,7 @@ function Login() {
       setLoading(true);
 
       await axios.post(
-        `${import.meta.env.VITE_API_URL}/${isSignup ? "register" : "login"}`,
+        `${import.meta.env.VITE_API_URL}/owner/${isSignup ? "register" : "login"}`,
         isSignup
           ? formData
           : { identifier: identifier.trim(), password: formData.password },

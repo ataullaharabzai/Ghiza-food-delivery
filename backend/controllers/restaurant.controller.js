@@ -1,4 +1,5 @@
 const Restaurant = require("../models/restaurants.model");
+const uploadFileToCloudinary = require("../utils/cloudinary");
 const { successMsg } = require("../utils/response.util");
 
 async function saveRestaurant(req, res, next) {
@@ -6,7 +7,7 @@ async function saveRestaurant(req, res, next) {
     const {
       name,
       phone,
-      email,
+      email, 
       description,
       logo,
       category,
@@ -14,7 +15,6 @@ async function saveRestaurant(req, res, next) {
       address,
       city,
       minPrice,
-      status,
       deliveryFee,
       minPreparationTime,
       businessLicenseNumber,
@@ -42,18 +42,36 @@ async function saveRestaurant(req, res, next) {
       return next(error);
     }
 
+    const logoLocalPath = req.file.path
+    console.log(logoLocalPath)
+
+    if(!logoLocalPath) {
+      const error = new Error("Upload your restaurant logo")
+      error.statusCode = 400
+      return next(error)
+    }
+
+    const restaurantLogo = await uploadFileToCloudinary(logoLocalPath)
+    console.log(restaurantLogo.url)
+
+
+    if(!restaurantLogo) {
+      const error = new Error("Something went wrong while uploading logo")
+      error.statusCode = 400
+      return next(error)
+    }
+
     const newRestaurant = await Restaurant.create({
       name,
       phone,
       email,
       description,
-      logo,
+      logo: restaurantLogo.url,
       category,
       openingHours,
       address,
       city,
       minPrice,
-      status,
       owner: restaurantOwner,
       deliveryFee,
       minPreparationTime,

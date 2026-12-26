@@ -1,7 +1,8 @@
 const express = require("express");
 const restaurantController = require("../controllers/restaurant.controller");
 const isOwnerAuthenticated = require("../middlewares/owner.middleware");
-const authorizeRoles = require("../middlewares/role.middleware")
+const authorizeRoles = require("../middlewares/role.middleware");
+const { upload } = require("../middlewares/multer.middleware");
 
 const router = express.Router();
 
@@ -9,7 +10,8 @@ router.post(
   "/restaurants",
   isOwnerAuthenticated,
   authorizeRoles("restaurantOwner", "admin"),
-  restaurantController.saveRestaurant,
+  upload.single("logo"),
+  restaurantController.saveRestaurant, 
 );
 router.get(
   "/restaurants",

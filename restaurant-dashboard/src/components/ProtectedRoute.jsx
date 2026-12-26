@@ -1,9 +1,14 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { useOwner } from "../context/CurrentOwner";
 
 function ProtectedRoute() {
-  const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+  const { currentOwner, loading } = useOwner();
 
-  if (!isLoggedIn) {
+  if (loading) {
+    return <p>Loading...</p>;
+  }
+
+  if (!currentOwner) {
     return <Navigate to="/login" replace />;
   }
 
