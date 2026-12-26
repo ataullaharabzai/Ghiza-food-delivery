@@ -1,48 +1,99 @@
-import React from 'react'
-import "../App.css"
-import StateCard from '../components/StateCard';
-import DayCard from '../components/DayCard';
-import Avialability from '../components/Avialability';
-import Table from '../components/Table';
+import { useEffect, useState } from "react";
+import axios from "axios";
+import StateCard from "../components/StateCard";
+
 function Dashboard() {
+  const [restaurant, setRestaurant] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function getRestaurantDetails() {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/restaurant/restaurants`,
+          { withCredentials: true },
+        );
+
+        const data = response.data.data;
+
+        const restaurantData = Array.isArray(data) ? data[0] : data;
+
+        setRestaurant(restaurantData || null);
+        setOrders(restaurantData?.orders || []);
+      } catch (error) {
+        console.log("Dashboard error:", error.response?.data || error.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    getRestaurantDetails();
+  }, []);
+
+  const todayOrders = orders.filter((order) => {
+    const orderDate = new Date(order.createdAt);
+    const today = new Date();
+
+    return orderDate.toDateString() === today.toDateString();
+  });
+
+  if (loading) return <p>Loading dashboard...</p>;
+
+  if (!restaurant) return <p>No restaurant found.</p>;
+
   return (
-    <div className=''>
-      {/* CARDS STATE */}
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4'>
-        <StateCard title={`Order today`} amount={`4644`} percentage={`-3% vs yesterdaya`} className={``} />
-        <StateCard title={`CMV this week`} amount={`AFN 3,902`} percentage={`+20%`} />
-        <StateCard  title={`Live restaurants`} amount={`111`} percentage={`2 awaiting approval`} />
-        <StateCard title={`Registered customers`} amount={`271`} percentage={`+13% this week`} />
-      </div>
-      {/* ORDERS PER DAY  */}
-      <div className='grid grid-cols-1 gap-5 md:grid-cols-[2fr_1.25fr] my-6'>
-        <div className='rounded-2xl bg-white p-4 sm:p-6 shadow-sm'>
-          <span className='font-medium'>Orders per day</span>
-          <div className="mt-4 grid grid-cols-7 items-end gap-2 sm:gap-4 lg:gap-6">
-            <DayCard day = "Mon" className="h-20 w-full p-3 bg-blue-300" />
-            <DayCard day = "Tue" className="h-24 w-full p-3 bg-blue-300" />
-            <DayCard day = "Wed" className="h-28 w-full p-3 bg-blue-300" />
-            <DayCard day = "Thu" className="h-32 w-full p-3 bg-blue-300" />
-            <DayCard day = "Fri" className="h-40 w-full p-3 bg-blue-700" />
-            <DayCard day = "Sat" className="h-24 w-full p-3 bg-blue-300" />
-            <DayCard day = "Sun" className="h-28 w-full p-3 bg-blue-300" />
-          </div>
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
+        {restaurant.logo && (
+          <img
+            src={restaurant.logo}
+            alt={restaurant.name}
+            className="w-20 h-20 rounded-xl object-cover"
+          />
+        )}
+
+        <div>
+          <h1 className="text-3xl font-bold">{restaurant.name}</h1>
+          <p className="text-gray-500">{restaurant.email}</p>
         </div>
-        <Avialability/>
       </div>
-      {/* REVIEW BUTTON  */}
-      <div className='flex justify-between items-center py-5 px-4 bg-(--review-queue-bg) rounded-2xl'>
-        <div className='text-(--review-queue-color) '>
-          <h1 className='font-bold text-wrap'>2 restaurants are awaiting approval</h1>
-          <p className='font-normal'><span className='hidden md:block'>Document submited-verify the licence and bank details before going live. </span><span className='block md:hidden'>verify the licence and bank details</span> </p>
-        </div>
-        <button className='bg-(--dark) text-(--bg) rounded-3xl py-2 px-3 text-sm font-medium flex items-center gap-2'>Reveiw <span className='hidden md:block'>queue</span></button>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <StateCard title="Orders Today" amount={todayOrders.length} />
+        <StateCard title="Total Orders" amount={orders.length} />
+        <StateCard title="Registered Foods" amount="50" />
       </div>
-      <div>
-        <Table/>
+
+      <div className="bg-white rounded-xl p-5 shadow-sm space-y-4">
+        <h2 className="text-xl font-semibold">Restaurant Information</h2>
+
+        <p>
+          <strong>Phone:</strong> {restaurant.phone || "Not provided"}
+        </p>
+        <p>
+          <strong>Email:</strong> {restaurant.email || "Not provided"}
+        </p>
+        <p>
+          <strong>Address:</strong> {restaurant.address || "Not provided"}
+        </p>
+        <p>
+          <strong>Owner:</strong> {restaurant.owner?.name || "Not available"}
+        </p>
+        <p>
+          <strong>Status:</strong> {restaurant.status || "Not available"}
+        </p>
+        <p>
+          <strong>Verified:</strong>{" "}
+          {restaurant.isVerified ? "Verified" : "Not verified"}
+        </p>
+        <p>
+          <strong>Description:</strong>{" "}
+          {restaurant.description || "No description"}
+        </p>
       </div>
     </div>
-  )
+  );
 }
 
 export default Dashboard;

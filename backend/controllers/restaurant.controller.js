@@ -7,7 +7,7 @@ async function saveRestaurant(req, res, next) {
     const {
       name,
       phone,
-      email, 
+      email,
       description,
       logo,
       category,
@@ -42,23 +42,22 @@ async function saveRestaurant(req, res, next) {
       return next(error);
     }
 
-    const logoLocalPath = req.file.path
-    console.log(logoLocalPath)
+    const logoLocalPath = req.file.path;
+    console.log(logoLocalPath);
 
-    if(!logoLocalPath) {
-      const error = new Error("Upload your restaurant logo")
-      error.statusCode = 400
-      return next(error)
+    if (!logoLocalPath) {
+      const error = new Error("Upload your restaurant logo");
+      error.statusCode = 400;
+      return next(error);
     }
 
-    const restaurantLogo = await uploadFileToCloudinary(logoLocalPath)
-    console.log(restaurantLogo.url)
+    const restaurantLogo = await uploadFileToCloudinary(logoLocalPath);
+    console.log(restaurantLogo.url);
 
-
-    if(!restaurantLogo) {
-      const error = new Error("Something went wrong while uploading logo")
-      error.statusCode = 400
-      return next(error)
+    if (!restaurantLogo) {
+      const error = new Error("Something went wrong while uploading logo");
+      error.statusCode = 400;
+      return next(error);
     }
 
     const newRestaurant = await Restaurant.create({
@@ -106,7 +105,10 @@ async function getAllRestaurants(req, res, next) {
       return next(error);
     }
 
-    const restaurants = await Restaurant.find({ owner: ownerId });
+    const restaurants = await Restaurant.find({ owner: ownerId }).populate(
+      "owner",
+      "name email phone",
+    );
 
     if (restaurants.length === 0) {
       const error = new Error("No restaurant were found");
@@ -128,57 +130,58 @@ async function getAllRestaurants(req, res, next) {
 async function getRestaurantById(req, res, next) {
   try {
     const restaurantId = req.params.id;
-    const ownerId = req.owner._id
+    const ownerId = req.owner._id;
 
-    if(!restaurantId || !ownerId) {
-      const error = new Error("Something went wrong with request, please try again")
-      error.statusCode = 400
-      return next(error)
+    if (!restaurantId || !ownerId) {
+      const error = new Error(
+        "Something went wrong with request, please try again",
+      );
+      error.statusCode = 400;
+      return next(error);
     }
 
     const restaurant = await Restaurant.findOne({
       _id: restaurantId,
-      owner: ownerId
-    })
+      owner: ownerId,
+    });
 
-    if(!restaurant) {
-      const error = new Error("Restaurant not found, please try again")
-      error.statusCode = 404
-      return next(error)
+    if (!restaurant) {
+      const error = new Error("Restaurant not found, please try again");
+      error.statusCode = 404;
+      return next(error);
     }
 
-    return successMsg(res, restaurant, "Restaurant fetched successfully", 200)
-    
+    return successMsg(res, restaurant, "Restaurant fetched successfully", 200);
   } catch (error) {
-    return next(error)
+    return next(error);
   }
 }
 
 async function removeRestaurant(req, res, next) {
   try {
     const restaurantId = req.params.id;
-    const ownerId = req.owner._id
+    const ownerId = req.owner._id;
 
-    if(!ownerId) {
-      const error = new Error("Not authorized, owner not found")
-      error.statusCode = 401
-      return next(error)
+    if (!ownerId) {
+      const error = new Error("Not authorized, owner not found");
+      error.statusCode = 401;
+      return next(error);
     }
 
     const restaurant = await Restaurant.findOne({
       _id: restaurantId,
-      owner: ownerId
-    })
+      owner: ownerId,
+    });
 
-    if(!restaurant) {
-      const error = new Error("Restaurant not found")
-      error.statusCode = 404
-      return next(error) 
+    if (!restaurant) {
+      const error = new Error("Restaurant not found");
+      error.statusCode = 404;
+      return next(error);
     }
 
-    await restaurant.deleteOne()
+    await restaurant.deleteOne();
 
-    return successMsg(res, {}, "Restaurant removed successfully", 200)
+    return successMsg(res, {}, "Restaurant removed successfully", 200);
   } catch (error) {
     return next(error);
   }
