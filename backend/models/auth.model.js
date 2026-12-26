@@ -112,9 +112,6 @@ userSchema.methods.generateAccessToken = function () {
       phone: this.phone,
     },
     process.env.JWT_ACCESS_TOKEN,
-    {
-      expiresIn: "1d",
-    },
   );
 };
 
