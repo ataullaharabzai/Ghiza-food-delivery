@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "../App.css";
 import axios from "axios";
+import { useOwner } from "../context/CurrentOwner";
 
 
 function Login() {
@@ -17,6 +18,8 @@ function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { refreshOwner } = useOwner();
+
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -26,37 +29,52 @@ function Login() {
     }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
+  
+async function handleSubmit(e) {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
-    if (!isSignup && (!identifier.trim() || !formData.password)) {
-      setError("Please enter your email or phone number and password.");
-      return;
+  try {
+    await axios.post(
+      `${import.meta.env.VITE_API_URL}/owner/${
+        isSignup ? "register" : "login"
+      }`,
+      isSignup
+        ? formData
+        : {
+            identifier: identifier.trim(),
+            password: formData.password,
+          },
+      { withCredentials: true }
+    );
+
+    const owner = await refreshOwner();
+
+    if (!owner) {
+      throw new Error("Authentication succeeded, but owner details could not be loaded.");
     }
 
-    try {
-      setLoading(true);
+    if (isSignup) {
+      setFormData({
+        name: "",
+        email: "",
+        password: "",
+        phone: "",
+      });
 
-      await axios.post(
-        `${import.meta.env.VITE_API_URL}/owner/${isSignup ? "register" : "login"}`,
-        isSignup
-          ? formData
-          : { identifier: identifier.trim(), password: formData.password },
-        { withCredentials: true },
-      );
-
+      setIdentifier("");
+      navigate("/register-restaurant", { replace: true });
+    } else {
       navigate("/", { replace: true });
-    } catch (requestError) {
-      console.error(requestError);
-      setError(
-        requestError.response?.data?.message ||
-          `Unable to ${isSignup ? "create account" : "log in"}. Please try again.`,
-      );
-    } finally {
-      setLoading(false);
     }
+  } catch (error) {
+    console.error(error.message)
+  } finally {
+    setLoading(false);
   }
+}
+
 
   const handleGoogleLogin = () => {
     window.location.href = "http://localhost:3000/api/owner/google";
@@ -101,7 +119,6 @@ function Login() {
 
         <section className="flex items-center justify-center bg-white px-6 py-12 sm:px-10 lg:px-16">
           <div className="w-full max-w-md">
-            {/* Mobile Heading */}
             <div className="mb-9 md:hidden">
               <span className="mb-6 block text-xs font-bold tracking-[2px] text-sky-600">
                 GHIZA CONSOLE
@@ -115,7 +132,6 @@ function Login() {
               </p>
             </div>
 
-            {/* Desktop Heading */}
             <div className="mb-8 hidden md:block">
               <h2 className="mb-3 text-3xl font-bold tracking-tight text-(--warn)">
                 {isSignup ? "Create an account" : "Sign in"}
@@ -128,7 +144,6 @@ function Login() {
               </p>
             </div>
 
-            {/* Login / Signup Toggle */}
             <div className="mb-7 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
               <button
                 type="button"
@@ -163,6 +178,7 @@ function Login() {
             <form className="space-y-6" onSubmit={handleSubmit}>
               <div className="w-full flex justify-center items-center">
                 <button
+                type="button"
                   className="border px-4 py-2 rounded-sm cursor-pointer hover:bg-gray-50"
                   onClick={handleGoogleLogin}
                 >
@@ -181,8 +197,8 @@ function Login() {
                     id="name"
                     type="tel"
                     name="name"
+                    autoComplete='name'
                     placeholder="Enter your Full Name"
-                    autoComplete="tel"
                     value={formData.name}
                     onChange={handleChange}
                     className="h-13 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-(--warn) focus:bg-white focus:ring-4 focus:ring-sky-600/10"

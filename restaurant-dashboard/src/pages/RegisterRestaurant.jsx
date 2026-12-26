@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function RegisterRestaurant() {
   const [formData, setFormData] = useState({
@@ -22,6 +23,7 @@ function RegisterRestaurant() {
   const [loading, setLoading] = useState(false);
 
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -33,41 +35,56 @@ function RegisterRestaurant() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage("");
+  e.preventDefault();
+  setLoading(true);
+  setMessage("");
 
-    try {
-      const data = new FormData();
+  try {
+    const data = new FormData();
 
-      Object.keys(formData).forEach((key) => {
-        data.append(key, formData[key]);
-      });
+    Object.keys(formData).forEach((key) => {
+      data.append(key, formData[key]);
+    });
 
-      data.append("openingHours", `${openingTime} - ${closingTime}`);
+    data.append("openingHours", `${openingTime} - ${closingTime}`);
 
-      if (logo) {
-        data.append("logo", logo);
-      }
-
-      const response = await axios.post(
-        `${import.meta.env.VITE_API_URL}/restaurant/restaurants`,
-        data,
-        { withCredentials: true },
-      );
-
-      console.log(response.data);
-      setMessage(
-        response.data.message || "Restaurant registered successfully!",
-      );
-    } catch (error) {
-      console.log("Status:", error.response?.status);
-      console.log("Backend error:", error.response?.data);
-      console.log("Full error:", error);
-    } finally {
-      setLoading(false);
+    if (logo) {
+      data.append("logo", logo);
     }
-  };
+
+    const response = await axios.post(
+      `${import.meta.env.VITE_API_URL}/restaurant/restaurants`,
+      data,
+      { withCredentials: true }
+    );
+
+    setFormData({
+      name: "",
+      phone: "",
+      email: "",
+      description: "",
+      category: "",
+      address: "",
+      city: "",
+      minPrice: "",
+      deliveryFee: "",
+      minPreparationTime: "",
+      businessLicenseNumber: "",
+    });
+
+    setLogo(null);
+    setOpeningTime("");
+    setClosingTime("");
+    e.target.reset();
+
+    navigate("/", { replace: true });
+
+  } catch (error) {
+    console.log("Backend error:", error.response?.data);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const inputStyle =
     "w-full rounded-lg border border-(--line) bg-white px-4 py-3 text-sm outline-none transition focus:border-(--brand)";

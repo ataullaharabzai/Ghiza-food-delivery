@@ -44,7 +44,6 @@ async function ownerRegister(req, res, next) {
   try {
     const { name, email, password, phone } = req.body; 
 
-    // error on empty fields
     if ([name, email, password, phone].some((field) => field?.trim() === "")) {
       const error = new Error("Fields are required");
       error.statusCode = 400;
@@ -53,7 +52,6 @@ async function ownerRegister(req, res, next) {
 
     const normalizedPhone = normalizePhone(phone);
 
-    // check duplicate user
     const isUserAlreadyExist = await Owner.findOne({
       $or: [{ email }, { phone: normalizedPhone }],
     });
@@ -66,7 +64,6 @@ async function ownerRegister(req, res, next) {
       return next(error);
     }
 
-    // create a new user (new entry)
     const newUser = await Owner.create({
       name: name,
       email: email,
@@ -75,12 +72,10 @@ async function ownerRegister(req, res, next) {
       authProvider: "local",
     });
 
-    // tokens
     const { accessToken } = await generateAccessAndRefreshToken(
       newUser._id,
     );
 
-    // take the newly registered user and send it to user without password
     const storedUser = await Owner.findById(newUser._id).select(
       "-password",
     );
@@ -94,14 +89,12 @@ async function ownerRegister(req, res, next) {
     const options = {
       httpOnly: true,
       secure: false,
-      sameSite: "strict",
+      sameSite: "lax",
     };
 
-    // store the token in cookies
     res
       .cookie("accessToken", accessToken, options)
 
-    // send the response to the user
     return successMsg(res, storedUser, "User registered successfully", 201);
   } catch (error) {
     return next(error);
@@ -113,7 +106,7 @@ async function activeOwner(req, res, next) {
     return res.status(200).json({
       success: true,
       message: "User found",
-      user: req.user,
+      user: req.owner,
     });
   } catch (error) {
     return next(error);
@@ -158,7 +151,7 @@ async function ownerLogin(req, res, next) {
     const options = {
       httpOnly: true,
       secure: false,
-      sameSite: "strict",
+      sameSite: "lax",
     };
 
     // sent tokens to cookies
