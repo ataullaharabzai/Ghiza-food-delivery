@@ -66,6 +66,10 @@ const foodSchema = new mongoose.Schema(
         },
       },
     ],
+    isAvailable: {
+      type: Boolean,
+      default: true
+    }
   },
   { timestamps: true },
 );

@@ -7,19 +7,6 @@ async function setFood(req, res, next) {
   try {
     let { name, basePrice, description, portions, extraItems } = req.body;
 
-    // if (
-    //   !name?.trim() ||
-    //   basePrice === undefined ||
-    //   basePrice === null ||
-    //   !description?.trim() ||
-    //   !Array.isArray(portions) ||
-    //   !Array.isArray(extraItems)
-    // ) {
-    //   const error = new Error("Please fill all the information above");
-    //   error.statusCode = 400;
-    //   return next(error);
-    // }
-
     portions = JSON.parse(portions || "[]");
     extraItems = JSON.parse(extraItems || "[]");
 
